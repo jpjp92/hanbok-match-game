@@ -6,6 +6,7 @@ import Leaderboard from './components/Leaderboard';
 import { CardType, Difficulty, LeaderboardEntry } from './types';
 import { HANBOK_IMAGES } from './constants';
 
+
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<'menu' | 'playing'>('menu');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
@@ -20,38 +21,84 @@ const App: React.FC = () => {
   const [disabled, setDisabled] = useState<boolean>(false);
   const [isWon, setIsWon] = useState<boolean>(false);
 
+  // Preview Phase (카드 공개 카운트다운)
+  const [isPreviewing, setIsPreviewing] = useState<boolean>(false);
+  const [previewCountdown, setPreviewCountdown] = useState<number>(10);
+
   // Leaderboard State
   const [leaderboardOpen, setLeaderboardOpen] = useState<boolean>(false);
   const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
 
-  // Load leaderboard from local storage on mount
+  // Load leaderboard from /api/scores on mount (localStorage as fallback)
   useEffect(() => {
-    const saved = localStorage.getItem('hanbok-leaderboard');
-    if (saved) {
+    const loadScores = async () => {
       try {
-        setLeaderboardEntries(JSON.parse(saved));
+        const response = await fetch('/api/scores');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data: any[] = await response.json();
+
+        if (data && data.length > 0) {
+          const entries: LeaderboardEntry[] = data.map(row => ({
+            id: row.id.toString(),
+            name: row.player_name,
+            difficulty: row.difficulty as Difficulty,
+            turns: row.turns,
+            time: row.time_taken,
+            timestamp: new Date(row.created_at).getTime()
+          }));
+          setLeaderboardEntries(entries);
+          localStorage.setItem('hanbok-leaderboard', JSON.stringify(entries));
+          return;
+        }
       } catch (e) {
-        console.error("Failed to parse leaderboard", e);
+        console.warn('/api/scores 로드 실패, localStorage 폴백:', e);
       }
-    }
+
+      // API 실패 시 localStorage 폴백
+      const saved = localStorage.getItem('hanbok-leaderboard');
+      if (saved) {
+        try {
+          setLeaderboardEntries(JSON.parse(saved));
+        } catch (e) {
+          console.error('Failed to parse leaderboard', e);
+        }
+      }
+    };
+
+    loadScores();
   }, []);
 
-  // Timer Logic
+  // Timer Logic — preview 중에는 멈춤
   useEffect(() => {
-    let interval: number;
-    if (gameState === 'playing' && !isWon) {
+    let interval: ReturnType<typeof setInterval>;
+    if (gameState === 'playing' && !isWon && !isPreviewing) {
       interval = setInterval(() => {
         setTime((prev) => prev + 1);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [gameState, isWon]);
+  }, [gameState, isWon, isPreviewing]);
+
+  // Preview 카운트다운
+  useEffect(() => {
+    if (!isPreviewing) return;
+    if (previewCountdown === 0) {
+      setIsPreviewing(false);
+      return;
+    }
+    const t = setTimeout(() => setPreviewCountdown(prev => prev - 1), 1000);
+    return () => clearTimeout(t);
+  }, [isPreviewing, previewCountdown]);
 
   const startGame = (selectedDifficulty: Difficulty, name: string) => {
     setDifficulty(selectedDifficulty);
     setPlayerName(name);
     setGameState('playing');
     shuffleCards(selectedDifficulty);
+    // 카드 배치 후 preview 시작
+    setIsPreviewing(true);
+    setPreviewCountdown(10);
   };
 
   const shuffleCards = (diff: Difficulty = difficulty) => {
@@ -84,6 +131,9 @@ const App: React.FC = () => {
     setTime(0);
     setIsWon(false);
     setDisabled(false);
+    // 재시작 시에도 preview 다시 시작
+    setIsPreviewing(true);
+    setPreviewCountdown(10);
   };
 
   const handleChoice = (card: CardType) => {
@@ -98,7 +148,7 @@ const App: React.FC = () => {
     setLeaderboardOpen(false);
   };
 
-  const saveScore = () => {
+  const saveScore = async () => {
     const newEntry: LeaderboardEntry = {
       id: Date.now().toString(),
       name: playerName,
@@ -108,9 +158,29 @@ const App: React.FC = () => {
       timestamp: Date.now()
     };
 
+    // 1) 로컬 상태 & localStorage 즉시 반영 (UI 반응성)
     const updatedEntries = [...leaderboardEntries, newEntry];
     setLeaderboardEntries(updatedEntries);
     localStorage.setItem('hanbok-leaderboard', JSON.stringify(updatedEntries));
+
+    // 2) /api/scores 서버리스 함수로 저장 (Supabase key 노출 없음)
+    try {
+      const response = await fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          player_name: playerName,
+          difficulty,
+          turns,
+          time_taken: time,
+        }),
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      console.log('✅ 점수가 저장되었습니다.');
+    } catch (e) {
+      console.error('❌ 점수 저장 실패 (localStorage에는 저장됨):', e);
+    }
   };
 
   useEffect(() => {
@@ -127,7 +197,7 @@ const App: React.FC = () => {
         });
         resetTurn();
       } else {
-        setTimeout(() => resetTurn(), 1000);
+        setTimeout(() => resetTurn(), 500);
       }
     }
   }, [choiceOne, choiceTwo]);
@@ -148,7 +218,7 @@ const App: React.FC = () => {
 
   return (
     // Used h-dvh for better mobile browser support (address bar handling)
-    <div className="h-dvh flex flex-col items-center py-4 px-3 md:px-8 font-serif text-k-text overflow-hidden relative select-none bg-gradient-to-br from-[#F8F5F2] to-[#eeeae6]">
+    <div className="h-dvh flex flex-col items-center py-1 px-3 md:px-8 font-serif text-k-text overflow-hidden relative select-none bg-gradient-to-br from-[#F8F5F2] to-[#eeeae6]">
 
       {/* Background Decorative elements - Positioned for wider layout */}
       <div className="absolute top-0 left-0 w-48 h-48 md:w-96 md:h-96 bg-k-red opacity-5 rounded-full -translate-x-1/3 -translate-y-1/3 blur-3xl pointer-events-none"></div>
@@ -163,13 +233,13 @@ const App: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Header - Increased max-width to max-w-2xl for better desktop balance */}
-          <header className="w-full max-w-2xl mb-4 z-10 flex-shrink-0 transition-all duration-300">
-            <div className="flex items-center justify-between mb-3">
+          {/* Header - max-width를 살짝 줄이고 마진 대폭 축소 */}
+          <header className="w-full max-w-xl mb-1 z-10 flex-shrink-0 transition-all duration-300">
+            <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-3">
                 <button
                   onClick={backToMenu}
-                  className="p-2.5 -ml-2 rounded-full active:bg-stone-200 text-stone-500 hover:text-k-navy hover:bg-white/50 transition-all"
+                  className="p-1 px-2.5 -ml-2 rounded-full active:bg-stone-200 text-stone-500 hover:text-k-navy hover:bg-white/50 transition-all"
                   title="Back to Menu"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -177,7 +247,7 @@ const App: React.FC = () => {
                   </svg>
                 </button>
                 <div>
-                  <h1 className="text-xl md:text-3xl font-black text-k-navy leading-none">
+                  <h1 className="text-xl md:text-2xl font-black text-k-navy leading-none">
                     Hanbok Match
                   </h1>
                   <p className="text-[10px] md:text-xs font-sans text-stone-400 font-bold uppercase tracking-wide mt-0.5">
@@ -197,44 +267,62 @@ const App: React.FC = () => {
               </button>
             </div>
 
-            {/* Stats Bar */}
-            <div className="flex justify-between items-center bg-white/60 backdrop-blur-sm rounded-2xl px-5 py-3 border border-stone-100 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="p-1.5 bg-indigo-50 rounded-lg text-indigo-500">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
+            {/* Stats Bar - 세로 패딩 py-3에서 py-1.5로 축소 */}
+            <div className="flex justify-between items-center bg-white/60 backdrop-blur-sm rounded-2xl px-5 py-1.5 border border-stone-100 shadow-sm">
+              {isPreviewing ? (
+                <div className="flex items-center justify-center w-full gap-3">
+                  <span className="text-2xl">🐾</span>
+                  <div className="flex flex-col items-center">
+                    <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Memorize the cards!</span>
+                    <span className="text-xl font-black text-k-red tabular-nums leading-tight">Starting in {previewCountdown}s</span>
+                  </div>
+                  <div className="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-k-red rounded-full transition-all duration-1000"
+                      style={{ width: `${(previewCountdown / 10) * 100}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Turns</span>
-                  <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{turns}</span>
-                </div>
-              </div>
-              <div className="w-px h-8 bg-stone-200/60"></div>
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col items-end">
-                  <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Time</span>
-                  <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{time}s</span>
-                </div>
-                <div className="p-1.5 bg-amber-50 rounded-lg text-amber-500">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-              </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3">
+                    <div className="p-1.5 bg-indigo-50 rounded-lg text-indigo-500">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Turns</span>
+                      <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{turns}</span>
+                    </div>
+                  </div>
+                  <div className="w-px h-8 bg-stone-200/60"></div>
+                  <div className="flex items-center gap-3">
+                    <div className="flex flex-col items-end">
+                      <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Time</span>
+                      <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{time}s</span>
+                    </div>
+                    <div className="p-1.5 bg-amber-50 rounded-lg text-amber-500">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </header>
 
-          {/* Game Grid Container */}
-          <div className="w-full max-w-2xl z-10 flex-grow flex items-start md:items-center justify-center overflow-y-auto pb-4 pt-6 md:pt-0 custom-scrollbar transition-all duration-300">
-            <div className={`grid gap-2 md:gap-5 w-full justify-items-center grid-cols-4`}>
+          {/* Game Grid Container - Normal 모드도 적당히 키워 밸런스 조정 */}
+          <div className={`w-full max-w-xl ${difficulty === 'easy' ? 'md:max-w-xl' : 'md:max-w-lg'} z-10 flex-grow flex items-start justify-center overflow-y-auto pb-0 pt-1 custom-scrollbar transition-all duration-500`}>
+            <div className="grid grid-cols-4 gap-2 md:gap-3 w-full justify-items-center">
               {cards.map(card => (
                 <Card
                   key={card.id}
                   card={card}
                   handleChoice={handleChoice}
-                  flipped={card === choiceOne || card === choiceTwo || card.matched}
-                  disabled={disabled}
+                  flipped={card === choiceOne || card === choiceTwo || card.matched || isPreviewing}
+                  disabled={disabled || isPreviewing}
                   difficulty={difficulty}
                 />
               ))}
@@ -242,6 +330,8 @@ const App: React.FC = () => {
           </div>
         </>
       )}
+
+
 
 
       {isWon && (

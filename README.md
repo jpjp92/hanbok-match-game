@@ -4,8 +4,8 @@
 
 ![Hanbok Animal Match](https://img.shields.io/badge/Game-Memory_Match-D14D4D?style=for-the-badge)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)
-![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite)
+![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?style=for-the-badge&logo=supabase)
+![Vercel](https://img.shields.io/badge/Vercel-Serverless-000000?style=for-the-badge&logo=vercel)
 
 Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test your memory while enjoying traditional aesthetics and adorable characters.
 
@@ -13,11 +13,12 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 ## ✨ Key Features
 
-- **Traditional Aesthetics**: Beautiful Korean-inspired color palette (`k-red`, `k-blue`, `k-navy`).
-- **Difficulty Modes**: Choose between **Easy** and **Normal** modes to challenge yourself.
-- **Dynamic Leaderboard**: Save your scores and compete for the best time and fewest turns.
-- **Responsive Design**: Play seamlessly on mobile, tablet, or desktop.
-- **Preloaded Images**: Smooth performance with image preloading to prevent flickering.
+- **🐾 10s Card Preview**: A memorization phase at the start of every game to test your brain!
+- **🏆 Global Leaderboard**: Save your scores securely to Supabase and compete with others.
+- **⚡ Snappy Gameplay**: Optimized card flip speeds (300ms) and mismatch handling for a fluid experience.
+- **🎨 Traditional Palette**: Beautiful curated design using Korean-inspired colors (`k-red`, `k-blue`, `k-navy`).
+- **📏 Adaptive Layout**: Smart responsive grid that fits Normal (16 cards) and Easy (12 cards) modes neatly on any screen without vertical scrolling on desktop.
+- **🔒 Secure Architecture**: Uses Vercel Serverless Functions as a proxy to keep database credentials safe.
 
 ---
 
@@ -25,10 +26,11 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
+- [Node.js](https://nodejs.org/) (v18+)
 - [npm](https://www.npmjs.com/)
+- [Vercel CLI](https://vercel.com/docs/cli) (for local API testing)
 
-### Installation
+### Installation & Local Development
 
 1. **Clone the repository**
    ```bash
@@ -41,42 +43,43 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
    npm install
    ```
 
-3. **Environment Setup** (Optional for advanced features)
-   Create a `.env.local` file in the root directory:
+3. **Environment Setup**
+   Create a `.env.local` file:
    ```env
-   VITE_GEMINI_API_KEY=your_key_here
+   SUPABASE_URL=your_supabase_project_url
+   SUPABASE_ANON_KEY=your_supabase_anon_role_key
    ```
 
-4. **Launch the game**
+4. **Launch with API Proxy**
+   To test the leaderboard and score saving locally, use:
    ```bash
-   npm run dev
+   npm run dev:vercel
    ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+   *This uses `vercel dev` to serve both the Vite frontend and the Serverless API functions.*
 
 ---
 
 ## 🛠 Tech Stack
 
-- **Core**: React 19 (Functional Components & Hooks)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS & Vanilla CSS
-- **Build Tool**: Vite
-- **Fonts**: Noto Serif KR & Noto Sans KR
+- **Frontend**: React 19, TypeScript, Vite
+- **Styling**: Tailwind CSS (Modern responsive design)
+- **Backend**: Vercel Serverless Functions (@vercel/node)
+- **Database**: Supabase (PostgreSQL)
+- **Design**: Noto Serif KR / Noto Sans KR fonts
 
 ---
 
 ## 🎨 Design System
 
-| Color | Hex | Component |
+| Color | Hex | Role |
 | :--- | :--- | :--- |
-| **K-Red** | `#D14D4D` | Accent / Primary |
-| **K-Blue** | `#4A6FA5` | Secondary |
-| **K-Navy** | `#1B2A41` | Text / Header |
-| **K-Bg** | `#F8F5F2` | Background |
+| **K-Red** | `#D14D4D` | Primary Accent / Hearts |
+| **K-Blue** | `#4A6FA5` | Secondary / Easy Mode |
+| **K-Navy** | `#1B2A41` | Branding / Heavy Text |
+| **K-Bg** | `#F8F5F2` | Traditional Paper Background |
 
 ---
 
 ## 📄 License
 
 This project is open source. Feel free to use and modify it!
-
