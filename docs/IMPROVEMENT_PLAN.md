@@ -69,11 +69,11 @@
 
 ## 4. 3단계: 빌드와 로딩
 
-- [ ] Tailwind CDN → Vite 빌드로 전환
-- [ ] 같은 PR에서 `Card.tsx`의 `border-[${knotColor}]`, `bg-[${knotColor}]`를 `k-yellow` 클래스로 교체. 동적 클래스는 빌드 방식에서 생성되지 않아 매듭 색이 사라짐
-- [ ] 쓰이지 않는 `importmap`(esm.sh) 제거
-- [ ] 이미지를 512px WebP로 변환, `loading="lazy"` 제거
-- [ ] 이미지 로드 후 미리보기 카운트다운 시작
+- [x] Tailwind CDN → Vite 빌드로 전환
+- [x] 같은 PR에서 `Card.tsx`의 `border-[${knotColor}]`, `bg-[${knotColor}]`를 `k-yellow` 클래스로 교체. 동적 클래스는 빌드 방식에서 생성되지 않아 매듭 색이 사라짐
+- [x] 쓰이지 않는 `importmap`(esm.sh) 제거
+- [x] 이미지를 512px로 축소 (파일명 유지를 위해 JPG 유지), `loading="lazy"` 제거
+- [x] 이미지 로드 후 미리보기 카운트다운 시작
 
 **완료 기준:** 전환 전후 화면이 360px, 768px, 1280px에서 같고, 이미지 총량이 1MB 이하.
 

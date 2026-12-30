@@ -1,17 +1,44 @@
-/* Global Styles */
-@font-face {
-    font-family: 'Noto Serif KR';
-    font-style: normal;
-    font-weight: 300;
-    src: url(https://fonts.gstatic.com/s/notoserifkr/v20/3S99D7GByat6tVsM9uHdfY7qX-vS.woff2) format('woff2');
-  }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
+@layer components {
+    .perspective-1000 {
+        perspective: 1000px;
+    }
+
+    .backface-hidden {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+        transform: rotateY(180deg);
+    }
+
+    .preserve-3d {
+        transform-style: preserve-3d;
+    }
+
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Global Styles */
 ::selection {
     background-color: #D14D4D;
     color: white;
 }
 
 body {
+    background-color: #F8F5F2;
     -webkit-tap-highlight-color: transparent;
 }
 
