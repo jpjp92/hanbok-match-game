@@ -8,7 +8,7 @@ const Modal: React.FC<ModalProps> = ({ turns, time, onRestart, onToMenu, onShowL
       <div className="absolute inset-0 bg-k-navy/60 backdrop-blur-md animate-fadeIn"></div>
       
       {/* Modal Content */}
-      <div className="relative bg-white rounded-3xl shadow-2xl p-8 md:p-10 max-w-sm w-full text-center border border-white/50 overflow-hidden animate-float">
+      <div className="relative bg-white rounded-3xl shadow-2xl p-8 md:p-10 max-w-sm w-full text-center border border-white/50 overflow-hidden animate-fadeInUp">
         
         {/* Decorative corner patterns */}
         <div className="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-k-red rounded-tl-2xl opacity-20"></div>

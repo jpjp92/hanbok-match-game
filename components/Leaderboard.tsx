@@ -42,7 +42,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, isOpen, onClose, ini
             ></div>
 
             {/* Modal Content - Increased max-width to max-w-lg */}
-            <div className="relative bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-float flex flex-col max-h-[85vh]">
+            <div className="relative bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-fadeInUp flex flex-col max-h-[85vh]">
 
                 {/* Header */}
                 <div className="p-4 md:p-6 pb-2 flex items-center justify-between flex-shrink-0">
