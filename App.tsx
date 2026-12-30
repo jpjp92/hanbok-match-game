@@ -307,7 +307,7 @@ const App: React.FC = () => {
             </div>
 
             {/* Stats Bar - 세로 패딩 py-3에서 py-1.5로 축소 */}
-            <div className="flex justify-between items-center bg-white/60 backdrop-blur-sm rounded-2xl px-5 py-1.5 border border-stone-100 shadow-sm">
+            <div className="flex justify-between items-center bg-white/60 backdrop-blur-sm rounded-2xl min-h-14 px-5 py-1.5 border border-stone-100 shadow-sm">
               {isLoadingImages ? (
                 <div className="flex items-center justify-center w-full gap-3">
                   <span className="text-2xl">🐾</span>
@@ -368,9 +368,9 @@ const App: React.FC = () => {
             </div>
           </header>
 
-          {/* Game Grid Container - Normal 모드도 적당히 키워 밸런스 조정 */}
-          <div className={`w-full max-w-xl ${difficulty === 'easy' ? 'md:max-w-xl' : 'md:max-w-lg'} z-10 flex-grow flex items-start justify-center overflow-y-auto pb-0 pt-1 custom-scrollbar transition-all duration-500`}>
-            <div className="grid grid-cols-4 gap-2 md:gap-3 w-full justify-items-center">
+          {/* 카드 판 — 남은 공간의 가운데에 배치. 크기와 열 수는 index.css의 .card-board */}
+          <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto py-2 custom-scrollbar">
+            <div className={`card-board ${difficulty === 'easy' ? 'card-board-easy' : ''} m-auto w-full p-2.5 md:p-4 gap-2 md:gap-3 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft`}>
               {cards.map(card => (
                 <Card
                   key={card.id}

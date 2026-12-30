@@ -3,6 +3,30 @@
 @tailwind utilities;
 
 @layer components {
+    /* 카드 판: 화면 높이에 맞춰 폭을 제한해 스크롤 없이 모든 카드가 보이게 함 */
+    .card-board {
+        --cols: 4;
+        --rows: 4;
+        --max-width: 32rem;
+        --reserved-height: 9rem; /* 헤더와 위아래 여백 */
+        display: grid;
+        grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+        max-width: min(var(--max-width), calc((100dvh - var(--reserved-height)) * var(--cols) / var(--rows)));
+    }
+
+    /* Easy 12장: 세로 화면은 3×4, 가로로 넓은 화면은 4×3 */
+    .card-board-easy {
+        --cols: 3;
+        --max-width: 36rem;
+    }
+
+    @media (orientation: landscape), (min-width: 768px) {
+        .card-board-easy {
+            --cols: 4;
+            --rows: 3;
+        }
+    }
+
     .perspective-1000 {
         perspective: 1000px;
     }

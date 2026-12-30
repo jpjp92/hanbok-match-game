@@ -48,15 +48,15 @@ const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, diff
 
           {/* Center Emblem (Norigae / Maedeup Style) */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative flex flex-col items-center justify-center">
+            <div className="relative w-1/2 flex flex-col items-center justify-center">
 
               {/* The Pendant Main Body */}
-              <div className="relative w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-white rounded-full flex items-center justify-center shadow-lg border-2 border-k-yellow">
+              <div className="relative w-full aspect-square bg-white rounded-full flex items-center justify-center shadow-lg border-2 border-k-yellow">
                 {/* Inner Decorative Ring */}
                 <div className="absolute inset-1 rounded-full border border-dashed border-stone-300"></div>
 
                 {/* Traditional Pattern SVG */}
-                <svg viewBox="0 0 100 100" className="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-k-red/80 drop-shadow-sm">
+                <svg viewBox="0 0 100 100" className="w-1/2 h-1/2 text-k-red/80 drop-shadow-sm">
                   <path
                     fill="currentColor"
                     d="M50 20c-5 0-10 5-10 10s5 10 10 10 10-5 10-10-5-10-10-10zm25 25c0-5-5-10-10-10s-10 5-10 10 5 10 10 10 10-5 10-10zM25 45c0-5 5-10 10-10s10 5 10 10-5 10-10 10-10-5-10-10zm25 25c-5 0-10 5-10 10s5 10 10 10 10-5 10-10-5-10-10-10z"
