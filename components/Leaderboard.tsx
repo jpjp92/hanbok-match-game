@@ -41,11 +41,11 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, isOpen, onClose, ini
                 onClick={onClose}
             ></div>
 
-            {/* Modal Content - Increased max-width to max-w-lg */}
-            <div className="relative bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-fadeInUp flex flex-col max-h-[85vh]">
+            {/* 높이는 실제로 보이는 화면(dvh) 기준. 넘치는 순위는 목록만 스크롤 */}
+            <div className="relative bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-fadeInUp flex flex-col max-h-[70dvh] md:max-h-[85dvh]">
 
                 {/* Header */}
-                <div className="p-4 md:p-6 pb-2 flex items-center justify-between flex-shrink-0">
+                <div className="px-4 pt-3 pb-1 md:p-6 md:pb-2 flex items-center justify-between flex-shrink-0">
                     <div className="flex items-center gap-2 md:gap-3">
                         <span className="text-2xl md:text-3xl">🏆</span>
                         <h2 className="text-xl md:text-3xl font-black text-k-navy font-serif">HALL OF FAME</h2>
@@ -93,7 +93,10 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, isOpen, onClose, ini
                 </div>
 
                 {/* Scrollable List */}
-                <div className="flex-1 overflow-y-auto px-4 md:px-6 py-2 custom-scrollbar">
+                <div
+                    key={activeTab}
+                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 md:px-6 pt-2 pb-6 custom-scrollbar [mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]"
+                >
                     {sortedEntries.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-32 md:h-40 text-stone-400">
                             <span className="text-3xl md:text-4xl mb-2 opacity-50">📉</span>
@@ -104,7 +107,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, isOpen, onClose, ini
                             {sortedEntries.map((entry, index) => (
                                 <div
                                     key={entry.id}
-                                    className={`grid grid-cols-12 items-center py-2 md:py-3 px-2 rounded-xl border border-transparent hover:bg-stone-50 transition-colors ${index < 3 ? 'bg-yellow-50/50' : ''}`}
+                                    className={`grid grid-cols-12 items-center py-1.5 md:py-3 px-2 rounded-xl border border-transparent hover:bg-stone-50 transition-colors ${index < 3 ? 'bg-yellow-50/50' : ''}`}
                                 >
                                     <div className="col-span-2 flex justify-center">
                                         {getRankIcon(index)}
@@ -125,10 +128,10 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, isOpen, onClose, ini
                 </div>
 
                 {/* Footer Action */}
-                <div className="p-4 md:p-6 border-t border-stone-100 bg-white z-10 flex-shrink-0">
+                <div className="px-4 py-3 md:p-6 border-t border-stone-100 bg-white z-10 flex-shrink-0 [@media(max-height:500px)]:hidden">
                     <button
                         onClick={onClose}
-                        className="w-full py-3 md:py-4 bg-k-blue hover:bg-k-navy text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 uppercase tracking-wide text-sm"
+                        className="w-full py-2.5 md:py-4 bg-k-blue hover:bg-k-navy text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 uppercase tracking-wide text-sm"
                     >
                         Back to Game
                     </button>
