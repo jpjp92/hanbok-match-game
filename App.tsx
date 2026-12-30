@@ -3,6 +3,7 @@ import Card from './components/Card';
 import Modal from './components/Modal';
 import StartScreen from './components/StartScreen';
 import Leaderboard from './components/Leaderboard';
+import EnvBadge from './components/EnvBadge';
 import { CardType, Difficulty, LeaderboardEntry } from './types';
 import { HANBOK_IMAGES } from './constants';
 
@@ -350,6 +351,8 @@ const App: React.FC = () => {
         entries={leaderboardEntries}
         initialTab={difficulty}
       />
+
+      <EnvBadge />
     </div>
   );
 };
