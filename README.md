@@ -26,7 +26,7 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18+)
+- [Node.js](https://nodejs.org/) (v24 권장, CI·Vercel과 동일)
 - [npm](https://www.npmjs.com/)
 - [Vercel CLI](https://vercel.com/docs/cli) (for local API testing)
 
@@ -79,7 +79,7 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 - **Frontend**: React 19, TypeScript, Vite
 - **Styling**: Tailwind CSS (Modern responsive design)
-- **Backend**: Vercel Serverless Functions (@vercel/node)
+- **Backend**: Vercel Serverless Functions
 - **Database**: Supabase (PostgreSQL)
 - **Design**: Noto Serif KR / Noto Sans KR fonts
 

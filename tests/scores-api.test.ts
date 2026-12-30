@@ -1,8 +1,8 @@
 // api/ 안에 두면 Vercel이 서버리스 함수로 배포하므로 tests/에 둔다
-import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ApiRequest, ApiResponse } from '../api/scores';
 
-type Handler = (req: VercelRequest, res: VercelResponse) => Promise<unknown>;
+type Handler = (req: ApiRequest, res: ApiResponse) => Promise<unknown>;
 
 // 실제 DB 대신 Supabase로 나가는 HTTP 요청을 가로챈다
 const dbFetch = vi.fn<typeof fetch>();
@@ -35,7 +35,7 @@ const call = async (req: object) => {
     status: (code: number) => { result.status = code; return res; },
     json: (body: unknown) => { result.body = body; return res; },
   };
-  await handler(req as VercelRequest, res as unknown as VercelResponse);
+  await handler(req as ApiRequest, res as unknown as ApiResponse);
   return result;
 };
 
