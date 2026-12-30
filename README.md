@@ -61,30 +61,17 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 ## 🚦 브랜치와 배포 (Deployment)
 
-| 브랜치 | Vercel 환경 | DB | 화면 표시 |
-| :--- | :--- | :--- | :--- |
-| `main` | Production | 운영 Supabase | 없음 |
-| `staging` | Preview | 스테이징 Supabase | `STAGING` |
-| `feature/*`, `fix/*` | Preview | 스테이징 Supabase | `PREVIEW` |
+| 브랜치 | Vercel 환경 | 화면 표시 |
+| :--- | :--- | :--- |
+| `main` | Production | 없음 |
+| `staging` | Preview | `STAGING` |
+| `feature/*`, `fix/*` | Preview | `PREVIEW` |
 
 흐름: `feature/*` → PR → `staging`에서 확인 → PR → `main`
 
 `main`과 `staging`으로 가는 PR에서는 GitHub Actions가 타입 검사와 빌드를 실행합니다.
 
-### 최초 1회 설정
-
-1. 스테이징용 Supabase 프로젝트를 만들고 `supabase/create_hanbok_scores.sql`을 실행합니다.
-2. Vercel 프로젝트의 환경 변수를 아래처럼 나눕니다.
-
-   | 변수 | Production | Preview |
-   | :--- | :--- | :--- |
-   | `SUPABASE_URL` | 운영 값 | 스테이징 값 |
-   | `SUPABASE_ANON_KEY` | 운영 값 | 스테이징 값 |
-
-3. `main`에서 `staging` 브랜치를 만들어 푸시합니다. 환경 변수는 새 배포부터 적용됩니다.
-4. 스테이징에서 저장한 점수가 운영 `/api/scores`에 없는지 확인합니다.
-
-> ⚠️ 2번을 마치기 전에는 Preview에서 저장한 점수가 운영 순위표에 들어갑니다. 화면 표시는 배포 종류만 알려주며 DB 분리를 보장하지 않습니다.
+> PoC 단계라 모든 환경이 같은 Supabase DB를 사용합니다. Preview와 스테이징에서 저장한 점수도 실제 순위표에 표시됩니다.
 
 ---
 

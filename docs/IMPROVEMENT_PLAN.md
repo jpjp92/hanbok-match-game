@@ -8,7 +8,7 @@
 
 | # | 문제 | 확인 방법 | 단계 |
 | :-- | :-- | :-- | :-- |
-| 1 | Preview 배포가 운영 DB를 사용함. 테스트 점수가 실제 순위표에 들어감 | 운영과 Preview의 `/api/scores` 응답이 32건 모두 동일(ETag 일치) | 1 |
+| 1 | Preview 배포가 운영 DB를 사용함. 테스트 점수가 실제 순위표에 들어감 | 운영과 Preview의 `/api/scores` 응답이 32건 모두 동일(ETag 일치) | PoC 동안 유지 |
 | 2 | 틀린 짝이 뒤집히는 0.5초 안에 재시작하면 새 게임이 1턴부터 시작하고, 그 값이 저장됨 | 브라우저 자동화로 재현: Easy를 6턴으로 완료했는데 `turns: 7` 전송 (`App.tsx:200`, 타이머 미취소) | 2 |
 | 3 | 점수 API가 필수값 존재 여부만 검사함. 난이도는 DB 제약이 막지만 음수 턴, 매우 긴 닉네임은 막는 곳이 없음 | 코드 (`api/scores.ts:43`, SQL). 운영에는 시험하지 않음 | 2 |
 | 4 | API가 난이도 구분 없이 턴 순 100건만 조회함. 기록이 늘면 턴이 많은 Normal이 순위표에서 사라짐 | 코드 (`api/scores.ts:23-28`). 현재 32건이라 아직 발생 전 | 2 |
@@ -28,30 +28,26 @@
 | 브랜치 | `main` | `staging` | `feature/*`, `fix/*` |
 | Vercel 환경 | Production | Preview | Preview |
 | 주소 | `hanbok-match.vercel.app` | `staging` 브랜치 고정 URL | 배포별 URL |
-| DB | 기존 Supabase | 스테이징 Supabase | 스테이징 Supabase |
+| DB | 기존 Supabase | 기존 Supabase | 기존 Supabase |
 
 흐름: `feature/*` → PR → `staging` 확인 → PR → `main` 자동 배포
 
 ### 이 방식을 고른 이유
 
-- 현재 Vercel은 Hobby이고 이 프로젝트의 사용자 지정 환경 한도는 0개다. 그래서 `staging` 브랜치와 Preview 환경 변수를 쓴다. 추가 비용이 없다.
-- Preview 전체를 스테이징 DB에 연결한다. `staging` 브랜치에만 연결하면 기능 브랜치가 계속 운영 DB에 쓴다.
-- Supabase 무료 플랜은 활성 프로젝트가 2개까지이고, 1주일간 쓰지 않으면 일시 정지된다. 정지되면 대시보드에서 재개한다.
-- 활성 프로젝트가 이미 2개라면 같은 프로젝트에 `hanbok_scores_staging` 테이블을 만들고 `SCORES_TABLE` 환경 변수로 나눈다. 격리는 약하다.
+- 현재 Vercel은 Hobby이고 이 프로젝트의 사용자 지정 환경 한도는 0개다. 그래서 `staging` 브랜치의 Preview 배포를 스테이징으로 쓴다. 추가 비용이 없다.
+- PoC 단계이므로 DB는 나누지 않는다. Preview와 스테이징의 테스트 점수도 실제 순위표에 표시된다.
+- 정식 공개 등으로 순위표 기록을 보호해야 할 때 DB 분리를 다시 검토한다.
 
 ### 작업
 
-- [ ] (소유자) 스테이징용 Supabase 프로젝트 생성 후 `supabase/create_hanbok_scores.sql` 실행
-- [ ] (소유자) Vercel의 `SUPABASE_URL`, `SUPABASE_ANON_KEY`에서 Preview 연결을 해제하고, Preview용으로 스테이징 값을 새로 등록
-- [ ] `staging` 브랜치 생성. 환경 변수는 새 배포부터 적용되므로 반드시 새로 배포
-- [ ] 이전 Preview 배포 삭제. 기존 배포는 운영 DB 값을 계속 갖고 있음
 - [x] 운영이 아닌 화면에 표시 (`staging`은 `STAGING`, 그 외 Preview는 `PREVIEW`)
 - [x] GitHub Actions: `npm ci` → `tsc --noEmit` → `build`
+- [x] README에 배포 흐름 정리
+- [ ] `staging` 브랜치 생성
 - [ ] CI에 테스트 추가 (2단계의 첫 회귀 테스트와 함께)
 - [ ] `main`과 `staging`에 PR 및 CI 통과 필수 규칙 적용
-- [x] README에 배포 흐름과 환경 변수 정리
 
-**완료 기준:** 스테이징에서 저장한 점수가 스테이징에만 보이고 운영 `/api/scores`에는 없다.
+**완료 기준:** `staging` 고정 URL에서 `STAGING` 표시가 보이고 게임이 동작한다.
 
 ## 3. 2단계: 버그와 데이터 보호
 
@@ -95,12 +91,12 @@
 ## 6. 운영 반영 체크리스트
 
 - [ ] CI 통과
-- [ ] 스테이징에서 Easy, Normal 각 1판 완료 및 점수 저장 확인
+- [ ] 스테이징에서 Easy, Normal 각 1판 완료 및 점수 저장 확인 (실제 순위표에 기록됨)
 - [ ] 모바일 실기기 확인
-- [ ] DB 변경이 있으면 스테이징에서 먼저 실행
+- [ ] DB 변경은 모든 환경에 바로 적용되므로 실행 전 백업하고, 기존 운영 코드와 호환되는지 확인
 - [ ] 반영 후 운영에서 화면과 `/api/scores` 조회 확인
 - [ ] 문제가 있으면 Vercel에서 직전 배포로 롤백. DB 변경은 자동으로 되돌아가지 않음
 
 ## 7. 이번 범위에서 제외
 
-Hard 난이도, 사운드, PWA, 점수 산식 변경, 로그인
+스테이징 DB 분리, Hard 난이도, 사운드, PWA, 점수 산식 변경, 로그인
