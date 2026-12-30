@@ -85,7 +85,8 @@ const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, diff
             <img
               src={card.src}
               alt="card front"
-              className="w-full h-full object-cover"
+              // 맞춘 카드는 뒤집힌 그림을 확인할 시간을 준 뒤 회색빛으로 전환
+              className={`w-full h-full object-cover transition duration-500 ${card.matched ? 'delay-300 grayscale-[70%] opacity-60' : ''}`}
               decoding="sync"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = 'https://placehold.co/400x500?text=Hanbok';
