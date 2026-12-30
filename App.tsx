@@ -210,7 +210,9 @@ const App: React.FC = () => {
         });
         resetTurn();
       } else {
-        setTimeout(() => resetTurn(), 500);
+        // 재시작·메뉴 이동으로 선택이 초기화되면 타이머도 취소
+        const timer = setTimeout(() => resetTurn(), 500);
+        return () => clearTimeout(timer);
       }
     }
   }, [choiceOne, choiceTwo]);
