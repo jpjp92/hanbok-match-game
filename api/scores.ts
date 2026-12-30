@@ -1,5 +1,12 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createClient } from '@supabase/supabase-js';
+
+// Vercel 서버리스 함수가 Node 기본 객체에 더해 주는 것 중 여기서 쓰는 부분
+export type ApiRequest = IncomingMessage & { body: unknown };
+export type ApiResponse = ServerResponse & {
+    status: (code: number) => ApiResponse;
+    json: (body: unknown) => ApiResponse;
+};
 
 // 서버 전용 — 브라우저에 절대 노출되지 않음 (VITE_ prefix 없음)
 const supabase = createClient(
@@ -35,7 +42,7 @@ const parseScore = (body: unknown) => {
     return { player_name: name, difficulty, turns, time_taken };
 };
 
-const readBody = (req: VercelRequest): unknown => {
+const readBody = (req: ApiRequest): unknown => {
     try {
         return req.body; // JSON 형식이 잘못되면 접근할 때 예외 발생
     } catch {
@@ -57,7 +64,7 @@ const getTopScores = async (difficulty: Difficulty) => {
     return data;
 };
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
     // GET /api/scores — 난이도별 상위 기록 조회
     if (req.method === 'GET') {
         try {
