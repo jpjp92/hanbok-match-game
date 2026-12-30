@@ -271,106 +271,105 @@ const App: React.FC = () => {
           />
         </div>
       ) : (
-        <>
-          {/* Header - max-width를 살짝 줄이고 마진 대폭 축소 */}
-          <header className="w-full max-w-xl mb-1 z-10 flex-shrink-0 transition-all duration-300">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-3">
+        // 제목·상단 바·카드 판을 한 덩어리로 화면 가운데에 배치. 크기와 배열은 index.css의 .game-area
+        <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto custom-scrollbar">
+          <div className={`game-area ${difficulty === 'easy' ? 'game-area-easy' : ''} m-auto py-2 flex flex-col items-center gap-3`}>
+            <header className="w-full">
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => requestAction('menu')}
+                    className="p-1 px-2.5 -ml-2 rounded-full active:bg-stone-200 text-stone-500 hover:text-k-navy hover:bg-white/50 transition-all"
+                    title="Back to Menu"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <div>
+                    <h1 className="text-xl md:text-2xl font-black text-k-navy leading-none">
+                      Hanbok Match
+                    </h1>
+                    <p className="text-[10px] md:text-xs font-sans text-stone-400 font-bold uppercase tracking-wide mt-0.5">
+                      {difficulty} • {playerName}
+                    </p>
+                  </div>
+                </div>
+
                 <button
-                  onClick={() => requestAction('menu')}
-                  className="p-1 px-2.5 -ml-2 rounded-full active:bg-stone-200 text-stone-500 hover:text-k-navy hover:bg-white/50 transition-all"
-                  title="Back to Menu"
+                  onClick={() => requestAction('restart')}
+                  className="p-2.5 bg-white text-k-navy rounded-full shadow-soft hover:shadow-md border border-stone-100 transition-all active:scale-95 group"
+                  title="Restart"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 group-hover:rotate-180 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
                 </button>
-                <div>
-                  <h1 className="text-xl md:text-2xl font-black text-k-navy leading-none">
-                    Hanbok Match
-                  </h1>
-                  <p className="text-[10px] md:text-xs font-sans text-stone-400 font-bold uppercase tracking-wide mt-0.5">
-                    {difficulty} • {playerName}
-                  </p>
-                </div>
               </div>
 
-              <button
-                onClick={() => requestAction('restart')}
-                className="p-2.5 bg-white text-k-navy rounded-full shadow-soft hover:shadow-md border border-stone-100 transition-all active:scale-95 group"
-                title="Restart"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 group-hover:rotate-180 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </button>
-            </div>
+              {/* Stats Bar - 세로 패딩 py-3에서 py-1.5로 축소 */}
+              <div className="flex justify-between items-center bg-white/60 backdrop-blur-sm rounded-2xl min-h-14 px-5 py-1.5 border border-stone-100 shadow-sm">
+                {isLoadingImages ? (
+                  <div className="flex items-center justify-center w-full gap-3">
+                    <span className="text-2xl">🐾</span>
+                    <span className="text-xl font-black text-k-navy leading-tight">Loading cards...</span>
+                  </div>
+                ) : isPreviewing ? (
+                  <div className="flex items-center justify-center w-full gap-3">
+                    <span className="hidden sm:inline text-2xl">🐾</span>
+                    <div className="flex flex-col items-start sm:items-center flex-shrink-0">
+                      <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Memorize the cards!</span>
+                      <span className="text-xl font-black text-k-red tabular-nums leading-tight">Starting in {previewCountdown}s</span>
+                    </div>
+                    <div className="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-k-red rounded-full transition-all duration-1000"
+                        style={{ width: `${(previewCountdown / 10) * 100}%` }}
+                      />
+                    </div>
+                    <button
+                      onClick={() => setIsPreviewing(false)}
+                      className="flex-shrink-0 px-3 py-2 bg-k-navy hover:bg-k-blue text-white text-sm font-sans font-bold rounded-xl transition-colors"
+                    >
+                      Skip
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 bg-indigo-50 rounded-lg text-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Turns</span>
+                        <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{turns}</span>
+                      </div>
+                    </div>
+                    <div className="w-px h-8 bg-stone-200/60"></div>
+                    <div className="flex flex-col items-center">
+                      <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Pairs</span>
+                      <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{matchedPairs}/{totalPairs}</span>
+                    </div>
+                    <div className="w-px h-8 bg-stone-200/60"></div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex flex-col items-end">
+                        <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Time</span>
+                        <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{time}s</span>
+                      </div>
+                      <div className="p-1.5 bg-amber-50 rounded-lg text-amber-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </header>
 
-            {/* Stats Bar - 세로 패딩 py-3에서 py-1.5로 축소 */}
-            <div className="flex justify-between items-center bg-white/60 backdrop-blur-sm rounded-2xl min-h-14 px-5 py-1.5 border border-stone-100 shadow-sm">
-              {isLoadingImages ? (
-                <div className="flex items-center justify-center w-full gap-3">
-                  <span className="text-2xl">🐾</span>
-                  <span className="text-xl font-black text-k-navy leading-tight">Loading cards...</span>
-                </div>
-              ) : isPreviewing ? (
-                <div className="flex items-center justify-center w-full gap-3">
-                  <span className="hidden sm:inline text-2xl">🐾</span>
-                  <div className="flex flex-col items-start sm:items-center flex-shrink-0">
-                    <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Memorize the cards!</span>
-                    <span className="text-xl font-black text-k-red tabular-nums leading-tight">Starting in {previewCountdown}s</span>
-                  </div>
-                  <div className="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-k-red rounded-full transition-all duration-1000"
-                      style={{ width: `${(previewCountdown / 10) * 100}%` }}
-                    />
-                  </div>
-                  <button
-                    onClick={() => setIsPreviewing(false)}
-                    className="flex-shrink-0 px-3 py-2 bg-k-navy hover:bg-k-blue text-white text-sm font-sans font-bold rounded-xl transition-colors"
-                  >
-                    Skip
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-3">
-                    <div className="p-1.5 bg-indigo-50 rounded-lg text-indigo-500">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Turns</span>
-                      <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{turns}</span>
-                    </div>
-                  </div>
-                  <div className="w-px h-8 bg-stone-200/60"></div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Pairs</span>
-                    <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{matchedPairs}/{totalPairs}</span>
-                  </div>
-                  <div className="w-px h-8 bg-stone-200/60"></div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex flex-col items-end">
-                      <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Time</span>
-                      <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{time}s</span>
-                    </div>
-                    <div className="p-1.5 bg-amber-50 rounded-lg text-amber-500">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </header>
-
-          {/* 카드 판 — 남은 공간의 가운데에 배치. 크기와 열 수는 index.css의 .card-board */}
-          <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto py-2 custom-scrollbar">
-            <div className={`card-board ${difficulty === 'easy' ? 'card-board-easy' : ''} m-auto w-full p-2.5 md:p-4 gap-2 md:gap-3 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft`}>
+            <div className="card-board bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft">
               {cards.map(card => (
                 <Card
                   key={card.id}
@@ -384,7 +383,7 @@ const App: React.FC = () => {
               ))}
             </div>
           </div>
-        </>
+        </div>
       )}
 
 
