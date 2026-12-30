@@ -17,6 +17,9 @@
         --board-size: min(100vw - var(--side-space), var(--max-width), 100dvh - var(--reserved-height));
         /* 높이가 낮은 화면에서도 현황판이 좁아지지 않게 함 */
         width: max(var(--board-size), min(100vw - var(--side-space), 24rem));
+        /* 정중앙보다 살짝 위로. 남는 높이에 비례하므로 화면 밖으로 나가지 않음 */
+        position: relative;
+        top: calc((100dvh - var(--reserved-height) - var(--board-size)) / -5);
     }
 
     @media (min-width: 768px) {
@@ -37,6 +40,7 @@
             --padding: 0.625rem;
             --gap: 0.5rem;
             width: min(100vw - var(--side-space), var(--board-size) + 21rem);
+            top: 0;
         }
     }
 
