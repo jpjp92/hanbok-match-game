@@ -35,6 +35,7 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
             <input 
                 type="text" 
                 placeholder="Enter Nickname"
+                maxLength={12}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full bg-white/80 md:bg-white/50 border-2 border-stone-200 focus:border-k-blue focus:bg-white rounded-2xl px-5 py-4 text-k-navy font-bold placeholder-stone-300 outline-none transition-all shadow-sm focus:shadow-md text-center text-lg md:text-xl"
