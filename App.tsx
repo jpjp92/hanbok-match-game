@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Card from './components/Card';
 import Modal from './components/Modal';
 import StartScreen from './components/StartScreen';
@@ -6,6 +6,7 @@ import Leaderboard from './components/Leaderboard';
 import EnvBadge from './components/EnvBadge';
 import { CardType, Difficulty, LeaderboardEntry } from './types';
 import { HANBOK_IMAGES } from './constants';
+import { preloadImages } from './lib/preloadImages';
 
 
 const App: React.FC = () => {
@@ -21,6 +22,10 @@ const App: React.FC = () => {
   const [choiceTwo, setChoiceTwo] = useState<CardType | null>(null);
   const [disabled, setDisabled] = useState<boolean>(false);
   const [isWon, setIsWon] = useState<boolean>(false);
+
+  // 이미지 로딩 단계 — 모든 카드 이미지가 준비될 때까지 뒷면 유지
+  const [isLoadingImages, setIsLoadingImages] = useState<boolean>(false);
+  const loadIdRef = useRef<number>(0); // 재시작·메뉴 이동 시 이전 로딩 결과 무시
 
   // Preview Phase (카드 공개 카운트다운)
   const [isPreviewing, setIsPreviewing] = useState<boolean>(false);
@@ -70,16 +75,21 @@ const App: React.FC = () => {
     loadScores();
   }, []);
 
-  // Timer Logic — preview 중에는 멈춤
+  // 메뉴에 있는 동안 전체 이미지를 미리 받아둠
+  useEffect(() => {
+    preloadImages(HANBOK_IMAGES);
+  }, []);
+
+  // Timer Logic — 이미지 로딩·preview 중에는 멈춤
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
-    if (gameState === 'playing' && !isWon && !isPreviewing) {
+    if (gameState === 'playing' && !isWon && !isLoadingImages && !isPreviewing) {
       interval = setInterval(() => {
         setTime((prev) => prev + 1);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [gameState, isWon, isPreviewing]);
+  }, [gameState, isWon, isLoadingImages, isPreviewing]);
 
   // Preview 카운트다운
   useEffect(() => {
@@ -97,9 +107,6 @@ const App: React.FC = () => {
     setPlayerName(name);
     setGameState('playing');
     shuffleCards(selectedDifficulty);
-    // 카드 배치 후 preview 시작
-    setIsPreviewing(true);
-    setPreviewCountdown(10);
   };
 
   const shuffleCards = (diff: Difficulty = difficulty) => {
@@ -109,12 +116,6 @@ const App: React.FC = () => {
     // This ensures all animals get a chance to appear in different games
     const shuffledSource = [...HANBOK_IMAGES].sort(() => Math.random() - 0.5);
     const selection = shuffledSource.slice(0, cardCount);
-
-    // Image Preloading to prevent flickering
-    selection.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
 
     const shuffledCards = [...selection, ...selection]
       .sort(() => Math.random() - 0.5)
@@ -132,9 +133,17 @@ const App: React.FC = () => {
     setTime(0);
     setIsWon(false);
     setDisabled(false);
-    // 재시작 시에도 preview 다시 시작
-    setIsPreviewing(true);
-    setPreviewCountdown(10);
+
+    // 이미지가 모두 준비된 뒤 한 번에 공개하고 preview 시작 (재시작 포함)
+    const loadId = ++loadIdRef.current;
+    setIsPreviewing(false);
+    setIsLoadingImages(true);
+    preloadImages(selection).then(() => {
+      if (loadIdRef.current !== loadId) return;
+      setIsLoadingImages(false);
+      setIsPreviewing(true);
+      setPreviewCountdown(10);
+    });
   };
 
   const handleChoice = (card: CardType) => {
@@ -142,6 +151,9 @@ const App: React.FC = () => {
   };
 
   const backToMenu = () => {
+    loadIdRef.current++;
+    setIsLoadingImages(false);
+    setIsPreviewing(false);
     setGameState('menu');
     setChoiceOne(null);
     setChoiceTwo(null);
@@ -270,7 +282,12 @@ const App: React.FC = () => {
 
             {/* Stats Bar - 세로 패딩 py-3에서 py-1.5로 축소 */}
             <div className="flex justify-between items-center bg-white/60 backdrop-blur-sm rounded-2xl px-5 py-1.5 border border-stone-100 shadow-sm">
-              {isPreviewing ? (
+              {isLoadingImages ? (
+                <div className="flex items-center justify-center w-full gap-3">
+                  <span className="text-2xl">🐾</span>
+                  <span className="text-xl font-black text-k-navy leading-tight">Loading cards...</span>
+                </div>
+              ) : isPreviewing ? (
                 <div className="flex items-center justify-center w-full gap-3">
                   <span className="text-2xl">🐾</span>
                   <div className="flex flex-col items-center">
@@ -323,7 +340,7 @@ const App: React.FC = () => {
                   card={card}
                   handleChoice={handleChoice}
                   flipped={card === choiceOne || card === choiceTwo || card.matched || isPreviewing}
-                  disabled={disabled || isPreviewing}
+                  disabled={disabled || isLoadingImages || isPreviewing}
                   difficulty={difficulty}
                 />
               ))}

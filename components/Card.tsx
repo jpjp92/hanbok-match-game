@@ -86,7 +86,7 @@ const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, diff
               src={card.src}
               alt="card front"
               className="w-full h-full object-cover"
-              loading="lazy"
+              decoding="sync"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = 'https://placehold.co/400x500?text=Hanbok';
               }}
