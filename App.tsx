@@ -3,11 +3,14 @@ import Card from './components/Card';
 import Modal from './components/Modal';
 import StartScreen from './components/StartScreen';
 import Leaderboard from './components/Leaderboard';
+import ConfirmDialog from './components/ConfirmDialog';
 import EnvBadge from './components/EnvBadge';
 import { CardType, Difficulty, LeaderboardEntry } from './types';
 import { HANBOK_IMAGES } from './constants';
 import { preloadImages } from './lib/preloadImages';
 
+// 틀린 카드를 다시 뒤집기까지의 시간 (뒤집기 0.3초 + 흔들림 0.3초 + 여유)
+const MISMATCH_DELAY_MS = 800;
 
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<'menu' | 'playing'>('menu');
@@ -30,6 +33,9 @@ const App: React.FC = () => {
   // Preview Phase (카드 공개 카운트다운)
   const [isPreviewing, setIsPreviewing] = useState<boolean>(false);
   const [previewCountdown, setPreviewCountdown] = useState<number>(10);
+
+  // 진행 중 재시작·나가기 확인
+  const [pendingAction, setPendingAction] = useState<'restart' | 'menu' | null>(null);
 
   // Leaderboard State
   const [leaderboardOpen, setLeaderboardOpen] = useState<boolean>(false);
@@ -80,16 +86,16 @@ const App: React.FC = () => {
     preloadImages(HANBOK_IMAGES);
   }, []);
 
-  // Timer Logic — 이미지 로딩·preview 중에는 멈춤
+  // Timer Logic — 이미지 로딩·preview·확인 창 표시 중에는 멈춤
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
-    if (gameState === 'playing' && !isWon && !isLoadingImages && !isPreviewing) {
+    if (gameState === 'playing' && !isWon && !isLoadingImages && !isPreviewing && !pendingAction) {
       interval = setInterval(() => {
         setTime((prev) => prev + 1);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [gameState, isWon, isLoadingImages, isPreviewing]);
+  }, [gameState, isWon, isLoadingImages, isPreviewing, pendingAction]);
 
   // Preview 카운트다운
   useEffect(() => {
@@ -161,6 +167,20 @@ const App: React.FC = () => {
     setLeaderboardOpen(false);
   };
 
+  // 카드를 한 장이라도 뒤집은 뒤에만 확인
+  const hasProgress = turns > 0 || choiceOne !== null;
+
+  const runAction = (action: 'restart' | 'menu') => {
+    setPendingAction(null);
+    if (action === 'restart') shuffleCards();
+    else backToMenu();
+  };
+
+  const requestAction = (action: 'restart' | 'menu') => {
+    if (hasProgress && !isWon) setPendingAction(action);
+    else runAction(action);
+  };
+
   const saveScore = async () => {
     const newEntry: LeaderboardEntry = {
       id: Date.now().toString(),
@@ -211,7 +231,7 @@ const App: React.FC = () => {
         resetTurn();
       } else {
         // 재시작·메뉴 이동으로 선택이 초기화되면 타이머도 취소
-        const timer = setTimeout(() => resetTurn(), 500);
+        const timer = setTimeout(() => resetTurn(), MISMATCH_DELAY_MS);
         return () => clearTimeout(timer);
       }
     }
@@ -230,6 +250,10 @@ const App: React.FC = () => {
     setTurns(prevTurns => prevTurns + 1);
     setDisabled(false);
   };
+
+  const isMismatch = choiceOne !== null && choiceTwo !== null && choiceOne.src !== choiceTwo.src;
+  const totalPairs = cards.length / 2;
+  const matchedPairs = cards.filter(card => card.matched).length / 2;
 
   return (
     // Used h-dvh for better mobile browser support (address bar handling)
@@ -253,7 +277,7 @@ const App: React.FC = () => {
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-3">
                 <button
-                  onClick={backToMenu}
+                  onClick={() => requestAction('menu')}
                   className="p-1 px-2.5 -ml-2 rounded-full active:bg-stone-200 text-stone-500 hover:text-k-navy hover:bg-white/50 transition-all"
                   title="Back to Menu"
                 >
@@ -272,7 +296,7 @@ const App: React.FC = () => {
               </div>
 
               <button
-                onClick={() => shuffleCards()}
+                onClick={() => requestAction('restart')}
                 className="p-2.5 bg-white text-k-navy rounded-full shadow-soft hover:shadow-md border border-stone-100 transition-all active:scale-95 group"
                 title="Restart"
               >
@@ -291,8 +315,8 @@ const App: React.FC = () => {
                 </div>
               ) : isPreviewing ? (
                 <div className="flex items-center justify-center w-full gap-3">
-                  <span className="text-2xl">🐾</span>
-                  <div className="flex flex-col items-center">
+                  <span className="hidden sm:inline text-2xl">🐾</span>
+                  <div className="flex flex-col items-start sm:items-center flex-shrink-0">
                     <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Memorize the cards!</span>
                     <span className="text-xl font-black text-k-red tabular-nums leading-tight">Starting in {previewCountdown}s</span>
                   </div>
@@ -302,6 +326,12 @@ const App: React.FC = () => {
                       style={{ width: `${(previewCountdown / 10) * 100}%` }}
                     />
                   </div>
+                  <button
+                    onClick={() => setIsPreviewing(false)}
+                    className="flex-shrink-0 px-3 py-2 bg-k-navy hover:bg-k-blue text-white text-sm font-sans font-bold rounded-xl transition-colors"
+                  >
+                    Skip
+                  </button>
                 </div>
               ) : (
                 <>
@@ -315,6 +345,11 @@ const App: React.FC = () => {
                       <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Turns</span>
                       <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{turns}</span>
                     </div>
+                  </div>
+                  <div className="w-px h-8 bg-stone-200/60"></div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-stone-400 font-sans text-[10px] uppercase font-bold leading-none">Pairs</span>
+                    <span className="text-lg font-bold text-k-navy tabular-nums leading-tight">{matchedPairs}/{totalPairs}</span>
                   </div>
                   <div className="w-px h-8 bg-stone-200/60"></div>
                   <div className="flex items-center gap-3">
@@ -344,6 +379,7 @@ const App: React.FC = () => {
                   flipped={card === choiceOne || card === choiceTwo || card.matched || isPreviewing}
                   disabled={disabled || isLoadingImages || isPreviewing}
                   difficulty={difficulty}
+                  mismatched={isMismatch && (card === choiceOne || card === choiceTwo)}
                 />
               ))}
             </div>
@@ -361,6 +397,16 @@ const App: React.FC = () => {
           onRestart={() => shuffleCards()}
           onToMenu={backToMenu}
           onShowLeaderboard={() => setLeaderboardOpen(true)}
+        />
+      )}
+
+      {pendingAction && (
+        <ConfirmDialog
+          title={pendingAction === 'restart' ? 'Restart game?' : 'Leave game?'}
+          message="Your current progress will be lost."
+          confirmLabel={pendingAction === 'restart' ? 'Restart' : 'Leave'}
+          onConfirm={() => runAction(pendingAction)}
+          onCancel={() => setPendingAction(null)}
         />
       )}
 

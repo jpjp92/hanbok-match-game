@@ -13,7 +13,7 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 ## ✨ Key Features
 
-- **🐾 10s Card Preview**: A memorization phase at the start of every game to test your brain!
+- **🐾 10s Card Preview**: A memorization phase at the start of every game to test your brain! Skip it when you are ready.
 - **🏆 Global Leaderboard**: Save your scores securely to Supabase and compete with others.
 - **⚡ Snappy Gameplay**: Optimized card flip speeds (300ms) and mismatch handling for a fluid experience.
 - **🎨 Traditional Palette**: Beautiful curated design using Korean-inspired colors (`k-red`, `k-blue`, `k-navy`).

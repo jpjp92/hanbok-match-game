@@ -1,7 +1,7 @@
 import React from 'react';
 import { CardProps } from '../types';
 
-const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, difficulty }) => {
+const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, difficulty, mismatched }) => {
   const handleClick = () => {
     if (!disabled && !flipped) {
       handleChoice(card);
@@ -11,10 +11,13 @@ const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, diff
   // Determine card back color based on difficulty (Cheong-Hong: Blue-Red traditional concept)
   const backColorClass = difficulty === 'easy' ? 'bg-[#4A6FA5]' : 'bg-[#d65050]';
 
+  // 뒤집힌 뒤 맞으면 살짝 커지고, 틀리면 흔들림
+  const resultAnimation = card.matched ? 'motion-safe:animate-pop' : mismatched ? 'motion-safe:animate-shake' : '';
+
   return (
     // 안정성을 위해 다시 너비 기반 비율(w-full aspect-square)로 복구
     <div
-      className="relative group w-full aspect-square perspective-1000 cursor-pointer tap-highlight-transparent"
+      className={`relative group w-full aspect-square perspective-1000 cursor-pointer ${resultAnimation}`}
       onClick={handleClick}
     >
       <div

@@ -19,6 +19,22 @@ export default {
         soft: '0 4px 20px -2px rgba(0, 0, 0, 0.1)',
         card: '0 10px 30px -5px rgba(0, 0, 0, 0.15)',
       },
+      keyframes: {
+        fadeIn: { from: { opacity: '0' } },
+        fadeInUp: { from: { opacity: '0', transform: 'translateY(12px) scale(0.97)' } },
+        pop: { '50%': { transform: 'scale(1.08)' } },
+        shake: {
+          '25%': { transform: 'translateX(-5px)' },
+          '75%': { transform: 'translateX(5px)' },
+        },
+      },
+      animation: {
+        fadeIn: 'fadeIn 0.2s ease-out',
+        fadeInUp: 'fadeInUp 0.25s ease-out',
+        // 카드가 뒤집히는 0.3초가 지난 뒤 재생
+        pop: 'pop 0.3s ease-out 0.3s',
+        shake: 'shake 0.15s ease-in-out 0.3s 2',
+      },
     },
   },
 };
