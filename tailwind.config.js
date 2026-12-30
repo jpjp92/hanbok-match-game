@@ -3,6 +3,10 @@ export default {
   content: ['./index.html', './*.tsx', './components/**/*.tsx', '!./*.test.tsx'],
   theme: {
     extend: {
+      screens: {
+        // 가로로 돌린 휴대폰
+        short: { raw: '(orientation: landscape) and (max-height: 500px)' },
+      },
       fontFamily: {
         serif: ['"Noto Serif KR"', 'serif'],
         sans: ['"Noto Sans KR"', 'sans-serif'],

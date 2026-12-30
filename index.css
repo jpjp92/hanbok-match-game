@@ -4,74 +4,50 @@
 
 @layer components {
     /*
-     * 게임 화면: 화면 방향과 난이도에 맞는 배열과 틀 비율을 정하고, 카드 크기는 틀에 맞춰 계산한다.
+     * 게임 화면: 카드 판은 항상 4열 정사각형 틀이다. 카드 수가 달라져도 틀의 크기와 위치,
+     * 카드 크기가 같고, 줄 수가 적으면 틀 안에서 가운데에 놓인다.
      * 화면 높이를 넘지 않게 틀의 폭을 제한하므로 스크롤이 생기지 않는다.
      */
     .game-area {
-        --cols: 4;
-        --rows: 4;
-        --ratio: 1; /* 틀의 가로 ÷ 세로 */
         --max-width: 40rem;
         --side-space: 1.5rem;
-        --reserved-height: 9.5rem; /* 제목, 상단 바, 여백 */
+        --reserved-height: 12.5rem; /* 현황판, 안내 띠, 여백 */
         --padding: 0.625rem;
         --gap: 0.5rem;
-        --board-width: min(100vw - var(--side-space), var(--max-width), (100dvh - var(--reserved-height)) * var(--ratio));
-        --board-height: calc(var(--board-width) / var(--ratio));
-        /* 높이가 낮은 화면에서도 상단 바가 좁아지지 않게 함 */
-        width: max(var(--board-width), min(100vw - var(--side-space), 24rem));
-    }
-
-    .game-area-easy {
-        --cols: 3;
-        --ratio: 0.76;
+        --board-size: min(100vw - var(--side-space), var(--max-width), 100dvh - var(--reserved-height));
+        /* 높이가 낮은 화면에서도 현황판이 좁아지지 않게 함 */
+        width: max(var(--board-size), min(100vw - var(--side-space), 24rem));
     }
 
     @media (min-width: 768px) {
         .game-area {
             --side-space: 4rem;
+            --reserved-height: 10.5rem;
             --padding: 1rem;
             --gap: 0.75rem;
+            width: max(var(--board-size), min(100vw - var(--side-space), 40rem));
         }
     }
 
-    @media (orientation: landscape) {
-        .game-area-easy {
-            --cols: 4;
-            --rows: 3;
-            --ratio: 1.32;
-            --max-width: 44rem;
-        }
-    }
-
-    /* 가로로 돌린 휴대폰: 높이가 낮으므로 두 줄로 배치 */
+    /* 가로로 돌린 휴대폰: 현황판을 왼쪽, 카드 판을 오른쪽에 배치 (tailwind의 short와 같은 조건) */
     @media (orientation: landscape) and (max-height: 500px) {
         .game-area {
-            --cols: 8;
-            --rows: 2;
-            --ratio: 3.7;
-            --max-width: 48rem;
+            --side-space: 1.5rem;
+            --reserved-height: 1.5rem;
             --padding: 0.625rem;
             --gap: 0.5rem;
-        }
-
-        .game-area-easy {
-            --cols: 6;
-            --ratio: 2.85;
+            width: min(100vw - var(--side-space), var(--board-size) + 21rem);
         }
     }
 
     .card-board {
-        --card-size: min(
-            (var(--board-width) - 2px - 2 * var(--padding) - (var(--cols) - 1) * var(--gap)) / var(--cols),
-            (var(--board-height) - 2px - 2 * var(--padding) - (var(--rows) - 1) * var(--gap)) / var(--rows)
-        );
         display: grid;
-        grid-template-columns: repeat(var(--cols), var(--card-size));
-        place-content: center;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-content: center;
         gap: var(--gap);
-        width: var(--board-width);
-        height: var(--board-height);
+        width: var(--board-size);
+        height: var(--board-size);
+        padding: var(--padding);
     }
 
     .perspective-1000 {
