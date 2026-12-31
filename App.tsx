@@ -7,7 +7,7 @@ import Leaderboard from './components/Leaderboard';
 import ConfirmDialog from './components/ConfirmDialog';
 import EnvBadge from './components/EnvBadge';
 import { CardType, LeaderboardEntry, LoadStatus, SaveStatus } from './types';
-import { HANBOK_IMAGES } from './constants';
+import { HANBOK_IMAGES, imageName } from './constants';
 import { STAGES } from './stages';
 import { preloadImages } from './lib/preloadImages';
 import { fetchScores, postScore } from './lib/scores';
@@ -50,6 +50,12 @@ const App: React.FC = () => {
   const [choiceTwo, setChoiceTwo] = useState<CardType | null>(null);
   const [disabled, setDisabled] = useState<boolean>(false);
   const [showResult, setShowResult] = useState<boolean>(false);
+
+  // 키보드로 고른 카드의 순서와, 화면 읽기 프로그램에 알려줄 내용
+  const [focusedCard, setFocusedCard] = useState<number>(0);
+  const [announcement, setAnnouncement] = useState<string>('');
+  const boardRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
 
   // 이미지 로딩 단계 — 모든 카드 이미지가 준비될 때까지 뒷면 유지
   const [isLoadingImages, setIsLoadingImages] = useState<boolean>(false);
@@ -163,6 +169,8 @@ const App: React.FC = () => {
     setCards(shuffledCards);
     setShowResult(false);
     setDisabled(false);
+    setFocusedCard(0);
+    setAnnouncement('');
 
     // 이미지가 모두 준비된 뒤 한 번에 공개하고 preview 시작 (재시작 포함)
     const loadId = ++loadIdRef.current;
@@ -178,7 +186,39 @@ const App: React.FC = () => {
 
   const handleChoice = (card: CardType) => {
     choiceOne ? setChoiceTwo(card) : setChoiceOne(card);
+
+    const name = imageName(card.src);
+    if (!choiceOne) setAnnouncement(`Card ${cards.indexOf(card) + 1}, ${name}`);
+    else if (choiceOne.src !== card.src) setAnnouncement(`${name}. No match with ${imageName(choiceOne.src)}`);
+    else setAnnouncement(`${name} pair found. ${totalPairs - matchedPairs - 1} pairs left`);
   };
+
+  const focusCard = (index: number) =>
+    boardRef.current?.querySelectorAll<HTMLElement>('[role="button"]')[index]?.focus({ preventScroll: true });
+
+  // 방향키로 카드 사이를 이동. 3×3의 빈 가운데 칸은 건너뛴다
+  const handleBoardKeyDown = (e: React.KeyboardEvent) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -stage.columns, ArrowDown: stage.columns }[e.key];
+    if (!step) return;
+    e.preventDefault();
+
+    const cells: (number | null)[] = cards.map((_, index) => index);
+    if (hasEmptyCenter) cells.splice(4, 0, null);
+    const isHorizontal = Math.abs(step) === 1;
+    const start = cells.indexOf(focusedCard);
+    const row = Math.floor(start / stage.columns);
+    let next = start + step;
+    if (cells[next] === null) next += step;
+    if (cells[next] === undefined || (isHorizontal && Math.floor(next / stage.columns) !== row)) return;
+    focusCard(cells[next]!);
+  };
+
+  // 누른 버튼이 사라져 포커스를 잃었을 때만 다음에 쓸 곳으로 옮긴다
+  useEffect(() => {
+    if (gameState !== 'playing' || isLoadingImages || document.activeElement !== document.body) return;
+    if (isPreviewing) skipRef.current?.focus({ preventScroll: true });
+    else focusCard(focusedCard);
+  }, [gameState, isLoadingImages, isPreviewing]);
 
   const backToMenu = () => {
     loadIdRef.current++;
@@ -250,11 +290,12 @@ const App: React.FC = () => {
 
   const isMismatch = choiceOne !== null && choiceTwo !== null && choiceOne.src !== choiceTwo.src;
   const totalPairs = cards.length / 2;
+  const hasEmptyCenter = cards.length === 8; // 3×3에 8장을 놓는 2단계
   const matchedPairs = cards.filter(card => card.matched).length / 2;
 
   return (
     // Used h-dvh for better mobile browser support (address bar handling)
-    <div className="h-dvh flex flex-col items-center py-1 px-3 md:px-8 font-serif text-k-text overflow-hidden relative select-none bg-gradient-to-br from-[#F8F5F2] to-[#eeeae6]">
+    <div className="h-dvh flex flex-col items-center py-1 px-3 md:px-8 font-serif text-k-text overflow-hidden relative bg-gradient-to-br from-[#F8F5F2] to-[#eeeae6]">
 
       {/* Background Decorative elements - Positioned for wider layout */}
       <div className="background-tint absolute inset-0 pointer-events-none"></div>
@@ -269,13 +310,13 @@ const App: React.FC = () => {
       ) : (
         // 현황판·안내 띠·카드 판의 크기와 위치는 단계와 진행 상태가 바뀌어도 같다. 크기는 index.css의 .game-area
         <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto">
-          <div className="game-area m-auto py-1 flex flex-col short:flex-row short:items-center gap-2 md:gap-3">
+          <div className="game-area select-none m-auto py-1 flex flex-col short:flex-row short:items-center gap-2 md:gap-3">
             <div className="w-full short:flex-1 short:min-w-0 flex flex-col gap-2 md:gap-3">
               <header className="flex flex-col md:flex-row short:flex-col md:items-center short:items-stretch justify-between gap-1 md:gap-4 short:gap-1 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-sm p-2 md:p-3 short:p-2">
                 <div className="flex items-center justify-between md:justify-start short:justify-between gap-2 min-w-0">
                   <button
                     onClick={() => requestAction('menu')}
-                    className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-stone-500 hover:text-k-navy hover:bg-white active:bg-stone-200 transition-colors"
+                    className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-stone-600 hover:text-k-navy hover:bg-white active:bg-stone-200 transition-colors"
                     title="Back to Menu"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
@@ -284,8 +325,8 @@ const App: React.FC = () => {
                     <h1 className="text-xl md:text-2xl short:text-xl font-black text-k-navy leading-none whitespace-nowrap">
                       Hanbok Match
                     </h1>
-                    <p className="text-[10px] md:text-xs font-sans text-stone-500 font-bold uppercase tracking-wide mt-0.5 truncate">
-                      <span className="text-k-red">Stage {stageIndex + 1}/{STAGES.length}</span> • {playerName}
+                    <p className="text-[11px] md:text-xs font-sans text-stone-600 font-bold uppercase tracking-wide mt-0.5 truncate">
+                      <span className="text-k-red-dark">Stage {stageIndex + 1}/{STAGES.length}</span> • {playerName}
                     </p>
                   </div>
                   <button
@@ -304,7 +345,7 @@ const App: React.FC = () => {
                     { label: 'Time', value: `${time}s` },
                   ].map(stat => (
                     <div key={stat.label}>
-                      <dt className="text-stone-500 font-sans text-[10px] uppercase font-bold leading-none">{stat.label}</dt>
+                      <dt className="text-stone-600 font-sans text-[11px] uppercase font-bold leading-none">{stat.label}</dt>
                       <dd className="text-lg font-bold text-k-navy tabular-nums leading-tight">{stat.value}</dd>
                     </div>
                   ))}
@@ -312,16 +353,17 @@ const App: React.FC = () => {
               </header>
 
               {/* 안내 띠 — 미리보기가 끝나도 없애지 않아 카드 판이 밀리지 않는다 */}
-              <div className={`h-12 flex items-center gap-3 rounded-2xl pl-4 pr-1.5 border transition-colors ${isPreviewing ? 'bg-k-red border-k-red text-white' : 'bg-white/60 border-stone-200/70 text-k-navy'}`}>
-                <span className="flex-shrink-0 text-sm font-sans font-bold whitespace-nowrap">
+              <div className={`h-12 flex items-center gap-3 rounded-2xl pl-4 pr-1.5 border transition-colors ${isPreviewing ? 'bg-k-red-dark border-k-red-dark text-white' : 'bg-white/60 border-stone-200/70 text-k-navy'}`}>
+                <span role="status" className="flex-shrink-0 text-sm font-sans font-bold whitespace-nowrap">
                   {isLoadingImages ? 'Loading cards...' : isPreviewing ? 'Memorize the cards!' : 'Find the pairs!'}
                 </span>
                 {isPreviewing ? (
                   <>
                     <span className="flex-1 text-right text-xl font-black tabular-nums">{previewCountdown}s</span>
                     <button
+                      ref={skipRef}
                       onClick={() => setIsPreviewing(false)}
-                      className="flex-shrink-0 h-9 px-4 bg-white text-k-red text-sm font-sans font-bold rounded-xl active:bg-stone-100 transition-colors"
+                      className="flex-shrink-0 h-9 px-4 bg-white text-k-red-dark text-sm font-sans font-bold rounded-xl active:bg-stone-100 transition-colors"
                     >
                       Skip
                     </button>
@@ -338,6 +380,10 @@ const App: React.FC = () => {
             </div>
 
             <div
+              ref={boardRef}
+              role="group"
+              aria-label="Cards. Use the arrow keys to move."
+              onKeyDown={handleBoardKeyDown}
               style={{
                 '--columns': stage.columns,
                 // 그림이 정사각형이라 더 길게 늘리면 좌우가 잘려 얼굴이 꽉 차 보인다
@@ -346,14 +392,17 @@ const App: React.FC = () => {
               className="card-board flex-shrink-0 mx-auto short:mx-0 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft"
             >
               {/* 3×3에서 카드가 놓이지 않는 가운데 칸 */}
-              {cards.length === 8 && (
+              {hasEmptyCenter && (
                 <div aria-hidden="true" className="col-start-2 row-start-2 flex items-center justify-center opacity-50">
                   <Norigae />
                 </div>
               )}
-              {cards.map(card => (
+              {cards.map((card, index) => (
                 <Card
                   key={card.id}
+                  position={index + 1}
+                  tabbable={index === focusedCard}
+                  onFocus={() => setFocusedCard(index)}
                   card={card}
                   handleChoice={handleChoice}
                   flipped={card === choiceOne || card === choiceTwo || card.matched || isPreviewing}
@@ -364,11 +413,9 @@ const App: React.FC = () => {
               ))}
             </div>
           </div>
+          <p aria-live="polite" className="sr-only">{announcement}</p>
         </div>
       )}
-
-
-
 
       {showResult && !pendingAction && (
         <Modal
@@ -395,13 +442,14 @@ const App: React.FC = () => {
         />
       )}
 
-      <Leaderboard
-        isOpen={leaderboardOpen}
-        onClose={() => setLeaderboardOpen(false)}
-        entries={leaderboardEntries}
-        status={leaderboardStatus}
-        onRetry={loadLeaderboard}
-      />
+      {leaderboardOpen && (
+        <Leaderboard
+          onClose={() => setLeaderboardOpen(false)}
+          entries={leaderboardEntries}
+          status={leaderboardStatus}
+          onRetry={loadLeaderboard}
+        />
+      )}
 
       <EnvBadge />
     </div>

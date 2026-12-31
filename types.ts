@@ -25,6 +25,9 @@ export interface ModalProps {
 
 export interface CardProps {
   card: CardType;
+  position: number; // 1부터 시작
+  tabbable: boolean; // 카드 판에서 Tab으로 들어가는 카드는 한 장뿐이고, 나머지는 방향키로 이동
+  onFocus: () => void;
   handleChoice: (card: CardType) => void;
   flipped: boolean;
   disabled: boolean;
@@ -57,6 +60,5 @@ export interface LeaderboardProps {
   entries: LeaderboardEntry[];
   status: LoadStatus;
   onRetry: () => void;
-  isOpen: boolean;
   onClose: () => void;
 }
