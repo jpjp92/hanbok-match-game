@@ -41,12 +41,13 @@ const call = async (req: object) => {
   return result;
 };
 
-const valid = { player_name: '한복이', turns: 31, time_taken: 10 };
+const valid = { player_name: '한복이', turns: 31, time_taken: 10, play_id: '0123456789abcdef'.repeat(2) };
 const post = (body: unknown) => call({ method: 'POST', body });
 
 describe('POST /api/scores', () => {
   it.each([
     ['최소 턴', valid],
+    ['번호를 보내지 않는 이전 화면', { player_name: '한복이', turns: 31, time_taken: 10 }],
     ['12자 닉네임', { ...valid, player_name: '가'.repeat(12) }],
   ])('정상 점수를 저장한다: %s', async (_, body) => {
     dbFetch.mockImplementation(async () => json({ id: 1, ...body }, 201));
@@ -63,6 +64,8 @@ describe('POST /api/scores', () => {
 
   it.each([
     ['본문 없음', undefined],
+    ['잘못된 번호', { ...valid, play_id: 'abc' }],
+    ['문자열이 아닌 번호', { ...valid, play_id: null }],
     ['문자열 본문', 'hello'],
     ['빈 닉네임', { ...valid, player_name: '   ' }],
     ['13자 닉네임', { ...valid, player_name: '가'.repeat(13) }],
@@ -79,6 +82,11 @@ describe('POST /api/scores', () => {
   ])('잘못된 점수는 400이고 DB에 요청하지 않는다: %s', async (_, body) => {
     expect((await post(body)).status).toBe(400);
     expect(dbFetch).not.toHaveBeenCalled();
+  });
+
+  it('이미 저장된 판이면 성공으로 답한다', async () => {
+    dbFetch.mockImplementation(async () => json({ code: '23505', message: 'duplicate key' }, 409));
+    expect((await post(valid)).status).toBe(200);
   });
 
   it('JSON 형식이 잘못되면 400', async () => {
