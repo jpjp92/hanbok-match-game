@@ -1,13 +1,23 @@
 import React from 'react';
 import { CardProps } from '../types';
 import Norigae from './Norigae';
+import { imageName } from '../constants';
 
-const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, backColor, mismatched }) => {
+const Card: React.FC<CardProps> = ({ card, position, tabbable, onFocus, handleChoice, flipped, disabled, backColor, mismatched }) => {
   const handleClick = () => {
     if (!disabled && !flipped) {
       handleChoice(card);
     }
   };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!e.repeat) handleClick();
+  };
+
+  // 뒤집지 않은 카드의 그림은 알려주지 않는다
+  const label = `Card ${position}, ${flipped ? imageName(card.src) : 'face down'}${card.matched ? ', matched' : ''}`;
 
   // Determine card back color based on stage (Cheong-Hong: Blue-Red traditional concept)
   const backColorClass = backColor === 'blue' ? 'bg-[#4A6FA5]' : 'bg-[#d65050]';
@@ -18,8 +28,14 @@ const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, back
   return (
     // 폭은 카드 판의 칸, 비율은 단계(--card-ratio)가 정한다
     <div
-      className={`relative group w-full [aspect-ratio:var(--card-ratio)] perspective-1000 cursor-pointer ${resultAnimation}`}
+      className={`relative group w-full [aspect-ratio:var(--card-ratio)] rounded-xl md:rounded-3xl perspective-1000 cursor-pointer ${resultAnimation}`}
+      role="button"
+      tabIndex={tabbable ? 0 : -1}
+      aria-label={label}
+      aria-disabled={disabled || flipped}
       onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      onFocus={onFocus}
     >
       <div
         className={`relative w-full h-full duration-300 preserve-3d transition-transform ${flipped ? 'rotate-y-180' : ''}`}
