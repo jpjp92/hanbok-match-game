@@ -1,7 +1,9 @@
 import React from 'react';
 import { ModalProps } from '../types';
 
-const Modal: React.FC<ModalProps> = ({ turns, time, onRestart, onToMenu, onShowLeaderboard }) => {
+const Modal: React.FC<ModalProps> = ({ stage, nextCardCount, turns, time, onNextStage, onRestart, onToMenu, onShowLeaderboard }) => {
+  const isFinal = nextCardCount === null;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop with blur */}
@@ -21,21 +23,30 @@ const Modal: React.FC<ModalProps> = ({ turns, time, onRestart, onToMenu, onShowL
         </div>
 
         <h2 className="text-3xl font-serif font-black text-k-navy mb-2">
-          Mission Complete!
+          {isFinal ? 'All Stages Clear!' : `Stage ${stage} Clear!`}
         </h2>
         
         <div className="flex justify-center gap-6 mb-8 text-stone-600">
             <div className="flex flex-col">
-                <span className="text-xs uppercase font-bold tracking-wider text-stone-400">Turns</span>
+                <span className="text-xs uppercase font-bold tracking-wider text-stone-400">Total Turns</span>
                 <strong className="text-k-blue text-2xl font-black">{turns}</strong>
             </div>
             <div className="w-px bg-stone-200"></div>
             <div className="flex flex-col">
-                <span className="text-xs uppercase font-bold tracking-wider text-stone-400">Time</span>
+                <span className="text-xs uppercase font-bold tracking-wider text-stone-400">Total Time</span>
                 <strong className="text-k-blue text-2xl font-black">{time}s</strong>
             </div>
         </div>
         
+        {!isFinal ? (
+          <button
+              autoFocus
+              onClick={onNextStage}
+              className="w-full py-3.5 bg-k-navy hover:bg-k-blue text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+          >
+              Next: Stage {stage + 1} ({nextCardCount} cards)
+          </button>
+        ) : (
         <div className="flex flex-col gap-3">
           <button 
               onClick={onRestart}
@@ -58,6 +69,7 @@ const Modal: React.FC<ModalProps> = ({ turns, time, onRestart, onToMenu, onShowL
               Back to Menu
           </button>
         </div>
+        )}
       </div>
     </div>
   );

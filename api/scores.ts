@@ -11,13 +11,12 @@ export type ApiResponse = ServerResponse & {
 // 서버 전용 — 브라우저에 절대 노출되지 않음 (VITE_ prefix 없음)
 const supabase = createClient(
     process.env.SUPABASE_URL!,
-    process.env.SUPABASE_ANON_KEY!
+    process.env.SUPABASE_ANON_KEY!,
+    { db: { schema: 'hanbok_match' } } // supabase/create_hanbok_match.sql
 );
 
-type Difficulty = 'easy' | 'normal';
-
-// 난이도별 최소 턴 = 짝의 수 (한 번도 틀리지 않은 경우)
-const MIN_TURNS: Record<Difficulty, number> = { easy: 6, normal: 8 };
+// 최소 턴 = 모든 단계의 짝 수 합계 (한 번도 틀리지 않은 경우). stages.ts와 일치하는지 테스트로 확인
+export const MIN_TURNS = 31;
 const MAX_TURNS = 9999;
 const MAX_TIME_SECONDS = 24 * 60 * 60;
 const MAX_NAME_LENGTH = 12; // StartScreen의 입력 제한과 동일
@@ -29,17 +28,19 @@ const isIntegerInRange = (value: unknown, min: number, max: number): value is nu
 // 유효하면 저장할 값, 아니면 null
 const parseScore = (body: unknown) => {
     if (typeof body !== 'object' || body === null) return null;
-    const { player_name, difficulty, turns, time_taken } = body as Record<string, unknown>;
+    const { player_name, turns, time_taken } = body as Record<string, unknown>;
+
+    // 배포 전에 열어 둔 Easy·Normal 화면에서 보낸 점수는 섞이지 않게 거절
+    if ('difficulty' in body) return null;
 
     if (typeof player_name !== 'string') return null;
     const name = player_name.trim();
     if (!name || [...name].length > MAX_NAME_LENGTH) return null;
 
-    if (difficulty !== 'easy' && difficulty !== 'normal') return null;
-    if (!isIntegerInRange(turns, MIN_TURNS[difficulty], MAX_TURNS)) return null;
+    if (!isIntegerInRange(turns, MIN_TURNS, MAX_TURNS)) return null;
     if (!isIntegerInRange(time_taken, 0, MAX_TIME_SECONDS)) return null;
 
-    return { player_name: name, difficulty, turns, time_taken };
+    return { player_name: name, turns, time_taken };
 };
 
 const readBody = (req: ApiRequest): unknown => {
@@ -50,11 +51,10 @@ const readBody = (req: ApiRequest): unknown => {
     }
 };
 
-const getTopScores = async (difficulty: Difficulty) => {
+const getTopScores = async () => {
     const { data, error } = await supabase
-        .from('hanbok_scores')
-        .select('id, player_name, difficulty, turns, time_taken, created_at')
-        .eq('difficulty', difficulty)
+        .from('scores')
+        .select('id, player_name, turns, time_taken, created_at')
         .order('turns', { ascending: true })
         .order('time_taken', { ascending: true })
         .order('created_at', { ascending: false })
@@ -65,11 +65,10 @@ const getTopScores = async (difficulty: Difficulty) => {
 };
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
-    // GET /api/scores — 난이도별 상위 기록 조회
+    // GET /api/scores — 상위 기록 조회
     if (req.method === 'GET') {
         try {
-            const [easy, normal] = await Promise.all([getTopScores('easy'), getTopScores('normal')]);
-            return res.status(200).json([...easy, ...normal]);
+            return res.status(200).json(await getTopScores());
         } catch (e) {
             console.error('[GET /api/scores] Error:', e);
             return res.status(500).json({ error: '순위표를 불러오지 못했습니다.' });
@@ -85,7 +84,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
         try {
             const { data, error } = await supabase
-                .from('hanbok_scores')
+                .from('scores')
                 .insert(score)
                 .select()
                 .single();
