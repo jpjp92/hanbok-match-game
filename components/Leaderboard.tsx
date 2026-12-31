@@ -63,7 +63,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, isO
 
                 {/* Scrollable List */}
                 <div
-                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 md:px-6 pt-2 pb-6 custom-scrollbar [mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]"
+                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 md:px-6 pt-2 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]"
                 >
                     {status === 'error' && (
                         <div role="alert" className="my-2 p-3 rounded-xl border border-k-red/30 bg-k-red/10 text-center font-sans">
