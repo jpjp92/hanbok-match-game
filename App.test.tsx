@@ -340,3 +340,55 @@ describe('순위표 안내', () => {
     screen.getByText('Showing the last records seen on this device.');
   });
 });
+
+describe('키보드와 화면 읽기 프로그램', () => {
+  const cardButtons = () => within(screen.getByRole('group')).getAllByRole('button');
+  const label = (element: Element | null) => element?.getAttribute('aria-label');
+  const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+
+  it('방향키로 카드를 옮겨 다니고 Enter로 뒤집는다', async () => {
+    await startNewGame();
+    expect(document.activeElement).toBe(cardButtons()[0]);
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(cardButtons()[0]);
+    press('ArrowRight');
+    press('ArrowDown');
+    expect(document.activeElement).toBe(cardButtons()[4]);
+    expect(cardButtons().filter((card) => card.tabIndex === 0)).toEqual([cardButtons()[4]]);
+
+    expect(label(document.activeElement)).toBe('Card 5, face down');
+    press('Enter');
+    expect(label(document.activeElement)).toMatch(/^Card 5, (?!face down)/);
+  });
+
+  it('2단계에서는 비어 있는 가운데 칸을 건너뛴다', async () => {
+    await startNewGame();
+    await clearStage();
+    await goToNextStage();
+    act(() => cardButtons()[1].focus());
+    press('ArrowDown');
+    expect(document.activeElement).toBe(cardButtons()[6]);
+    act(() => cardButtons()[3].focus());
+    press('ArrowRight');
+    expect(document.activeElement).toBe(cardButtons()[4]);
+  });
+
+  it('짝을 맞추면 남은 수를 알려준다', async () => {
+    await startNewGame();
+    openMatch();
+    screen.getByText(/pair found\. 2 pairs left$/);
+    expect(cardButtons().filter((card) => label(card)!.endsWith(', matched'))).toHaveLength(2);
+  });
+
+  it('순위표는 Esc로 닫히고 누르던 버튼으로 돌아간다', async () => {
+    const button = screen.getByRole('button', { name: /View Hall of Fame/ });
+    button.focus();
+    fireEvent.click(button);
+    await advance(0);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+});

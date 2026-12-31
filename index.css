@@ -86,6 +86,24 @@
     color: white;
 }
 
+/* 키보드로 이동할 때만 보이는 테두리 */
+@layer base {
+    :focus-visible {
+        outline: 3px solid #1B2A41;
+        outline-offset: 2px;
+    }
+}
+
+/* 기기에서 동작 줄이기를 켠 경우 */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 body {
     background-color: #F8F5F2;
     -webkit-tap-highlight-color: transparent;

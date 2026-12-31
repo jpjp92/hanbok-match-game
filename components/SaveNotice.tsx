@@ -30,17 +30,17 @@ const SaveNotice: React.FC<{ status: SaveStatus; onRetry: () => void }> = ({ sta
   return (
     <div role="status" className="mb-5 font-sans text-sm">
       {!failure ? (
-        <p className={`font-bold ${status === 'saved' ? 'text-k-blue' : 'text-stone-500'}`}>
+        <p className={`font-bold ${status === 'saved' ? 'text-k-blue' : 'text-stone-600'}`}>
           {status === 'saved' ? '✓ Score saved' : 'Saving your score...'}
         </p>
       ) : (
         <div className="rounded-xl border border-k-red/30 bg-k-red/10 p-3">
-          <p className="font-bold text-k-red">{failure.title}</p>
+          <p className="font-bold text-k-red-dark">{failure.title}</p>
           <p className="mt-1 text-xs text-stone-600">{failure.message}</p>
           {failure.canRetry && (
             <button
               onClick={onRetry}
-              className="mt-2 px-4 py-2 bg-white hover:bg-stone-50 text-k-red font-bold rounded-lg border border-k-red/30 transition-colors"
+              className="mt-2 px-4 py-2 bg-white hover:bg-stone-50 text-k-red-dark font-bold rounded-lg border border-k-red/30 transition-colors"
             >
               Try Again
             </button>
