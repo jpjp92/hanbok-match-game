@@ -268,7 +268,7 @@ const App: React.FC = () => {
         </div>
       ) : (
         // 현황판·안내 띠·카드 판의 크기와 위치는 단계와 진행 상태가 바뀌어도 같다. 크기는 index.css의 .game-area
-        <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto custom-scrollbar">
+        <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto">
           <div className="game-area m-auto py-1 flex flex-col short:flex-row short:items-center gap-2 md:gap-3">
             <div className="w-full short:flex-1 short:min-w-0 flex flex-col gap-2 md:gap-3">
               <header className="flex flex-col md:flex-row short:flex-col md:items-center short:items-stretch justify-between gap-1 md:gap-4 short:gap-1 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-sm p-2 md:p-3 short:p-2">
