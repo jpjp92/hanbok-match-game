@@ -5,7 +5,7 @@
 @layer components {
     /*
      * 게임 화면: 카드 판은 항상 같은 크기의 정사각형 틀이다. 단계마다 열 수(--columns)만 달라지고,
-     * 줄이 틀의 높이를 똑같이 나눠 가져 카드가 틀을 가득 채운다.
+     * 줄 수가 열 수보다 적으면 카드를 세로로 조금 늘리고, 남는 높이는 줄 사이에 고르게 나눈다.
      * 화면 높이를 넘지 않게 틀의 폭을 제한하므로 스크롤이 생기지 않는다.
      */
     .game-area {
@@ -47,7 +47,7 @@
     .card-board {
         display: grid;
         grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
-        grid-auto-rows: minmax(0, 1fr);
+        align-content: space-evenly;
         gap: var(--gap);
         width: var(--board-size);
         height: var(--board-size);
