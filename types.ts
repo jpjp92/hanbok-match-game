@@ -5,11 +5,18 @@ export interface CardType {
   matched: boolean;
 }
 
+// 'no-response'는 서버에 저장됐는지 알 수 없는 경우
+export type SaveFailure = 'offline' | 'no-response' | 'server' | 'rejected';
+export type SaveStatus = 'saving' | 'saved' | SaveFailure;
+export type LoadStatus = 'loading' | 'ready' | 'error';
+
 export interface ModalProps {
   stage: number; // 1부터 시작
   nextCardCount: number | null; // 마지막 단계면 null
   turns: number;
   time: number;
+  saveStatus: SaveStatus; // 마지막 단계에서만 표시
+  onRetrySave: () => void;
   onNextStage: () => void;
   onRestart: () => void;
   onToMenu: () => void;
@@ -48,6 +55,8 @@ export interface LeaderboardEntry {
 
 export interface LeaderboardProps {
   entries: LeaderboardEntry[];
+  status: LoadStatus;
+  onRetry: () => void;
   isOpen: boolean;
   onClose: () => void;
 }

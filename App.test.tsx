@@ -225,3 +225,118 @@ describe('닉네임', () => {
     expect(nicknameInput().value).toBe('한복이');
   });
 });
+
+describe('점수 저장 안내', () => {
+  type Reply = () => Promise<Response>;
+  const saved: Reply = async () => new Response('{}', { status: 201 });
+  const replyToSave = (reply: Reply) =>
+    vi.mocked(fetch).mockImplementation(async (_, init) => (init?.method === 'POST' ? reply() : new Response('[]')));
+  const clearAllStages = async () => {
+    await startNewGame();
+    for (let i = 0; i < STAGES.length; i++) {
+      await clearStage();
+      if (i < STAGES.length - 1) await goToNextStage();
+    }
+  };
+
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('저장하는 동안과 저장된 뒤를 구분해 보여준다', async () => {
+    let finish!: (response: Response) => void;
+    replyToSave(() => new Promise((resolve) => { finish = resolve; }));
+    await clearAllStages();
+    screen.getByText('Saving your score...');
+    finish(await saved());
+    await advance(0);
+    screen.getByText('✓ Score saved');
+  });
+
+  it.each<[string, Reply]>([
+    ['Score not saved', async () => new Response('{}', { status: 500 })],
+    ['No response from the server', async () => { throw new TypeError('Failed to fetch'); }],
+  ])('%s: 다시 시도하면 같은 점수를 저장한다', async (title, fail) => {
+    replyToSave(fail);
+    await clearAllStages();
+    screen.getByText(title);
+    replyToSave(saved);
+    fireEvent.click(screen.getByText('Try Again'));
+    await advance(0);
+    screen.getByText('✓ Score saved');
+    expect(savedScores()).toHaveLength(2);
+    expect(savedScores()[1]).toEqual(savedScores()[0]);
+  });
+
+  it('15초 동안 응답이 없으면 안내한다', async () => {
+    vi.mocked(fetch).mockImplementation((_, init) => new Promise((_, reject) => {
+      init!.signal!.addEventListener('abort', () => reject(new Error('aborted')));
+    }));
+    await clearAllStages();
+    await advance(15000);
+    screen.getByText('No response from the server');
+  });
+
+  it('오프라인이면 보내지 않고 안내한다', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await clearAllStages();
+    screen.getByText('You are offline');
+    expect(savedScores()).toEqual([]);
+  });
+
+  it('거절된 점수는 다시 시도할 수 없다', async () => {
+    replyToSave(async () => new Response('{}', { status: 400 }));
+    await clearAllStages();
+    screen.getByText('Score not accepted');
+    expect(screen.queryByText('Try Again')).toBeNull();
+  });
+});
+
+describe('순위표 안내', () => {
+  const row = { id: 1, player_name: '달님', turns: 40, time_taken: 59, created_at: '2026-01-01T00:00:00Z' };
+  const open = async () => {
+    fireEvent.click(screen.getByText(/View Hall of Fame/));
+    await advance(0);
+  };
+
+  beforeEach(async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await advance(0);
+    localStorage.clear();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('불러오는 중, 실패, 기록 없음을 구분한다', async () => {
+    let fail!: (e: Error) => void;
+    vi.mocked(fetch).mockImplementation(() => new Promise((_, reject) => { fail = reject; }));
+    await open();
+    screen.getByText('Loading records...');
+    fail(new Error('offline'));
+    await advance(0);
+    screen.getByText("Couldn't load the latest records");
+    expect(screen.queryByText('No records yet.')).toBeNull();
+
+    vi.mocked(fetch).mockImplementation(async () => new Response('[]'));
+    fireEvent.click(screen.getByText('Try Again'));
+    await advance(0);
+    screen.getByText('No records yet.');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('갱신에 실패하면 마지막으로 본 기록을 안내와 함께 보여준다', async () => {
+    vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify([row])));
+    await open();
+    screen.getByText('달님');
+    vi.mocked(fetch).mockImplementation(async () => new Response('{}', { status: 500 }));
+    cleanup();
+    render(<App />);
+    await open();
+    screen.getByText('달님');
+    screen.getByText('Showing the last records seen on this device.');
+  });
+});

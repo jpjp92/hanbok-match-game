@@ -1,7 +1,7 @@
 import React from 'react';
 import { LeaderboardProps } from '../types';
 
-const Leaderboard: React.FC<LeaderboardProps> = ({ entries, isOpen, onClose }) => {
+const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, isOpen, onClose }) => {
     if (!isOpen) return null;
 
     // Sort priority: 1. Fewest Turns (asc), 2. Fastest Time (asc), 3. Most Recent (desc)
@@ -65,7 +65,27 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, isOpen, onClose }) =
                 <div
                     className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 md:px-6 pt-2 pb-6 custom-scrollbar [mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]"
                 >
-                    {sortedEntries.length === 0 ? (
+                    {status === 'error' && (
+                        <div role="alert" className="my-2 p-3 rounded-xl border border-k-red/30 bg-k-red/10 text-center font-sans">
+                            <p className="text-sm font-bold text-k-red">Couldn't load the latest records</p>
+                            <p className="mt-1 text-xs text-stone-600">
+                                {sortedEntries.length > 0
+                                    ? 'Showing the last records seen on this device.'
+                                    : 'Check your connection and try again.'}
+                            </p>
+                            <button
+                                onClick={onRetry}
+                                className="mt-2 px-4 py-2 text-sm bg-white hover:bg-stone-50 text-k-red font-bold rounded-lg border border-k-red/30 transition-colors"
+                            >
+                                Try Again
+                            </button>
+                        </div>
+                    )}
+                    {sortedEntries.length === 0 && status === 'loading' ? (
+                        <p role="status" className="flex items-center justify-center h-32 md:h-40 text-sm text-stone-500">
+                            Loading records...
+                        </p>
+                    ) : sortedEntries.length === 0 && status === 'error' ? null : sortedEntries.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-32 md:h-40 text-stone-400">
                             <span className="text-3xl md:text-4xl mb-2 opacity-50">📉</span>
                             <p className="text-sm">No records yet.</p>
