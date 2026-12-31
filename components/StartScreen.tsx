@@ -1,12 +1,41 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { StartScreenProps } from '../types';
 import { STAGES } from '../stages';
 
-const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard }) => {
-  const [name, setName] = useState('');
+const NICKNAME_KEY = 'hanbok-nickname';
 
-  const handleStart = () => {
-    onStart(name.trim() || 'Anonymous');
+// 저장소를 쓸 수 없는 브라우저 설정에서도 게임은 시작할 수 있어야 한다
+const loadNickname = () => {
+  try {
+    return (localStorage.getItem(NICKNAME_KEY) ?? '').slice(0, 12);
+  } catch {
+    return '';
+  }
+};
+
+const saveNickname = (name: string) => {
+  try {
+    localStorage.setItem(NICKNAME_KEY, name);
+  } catch {
+    // 다음 방문 때 다시 입력하면 된다
+  }
+};
+
+const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard }) => {
+  const [name, setName] = useState(loadNickname);
+  const [showError, setShowError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const nickname = name.trim();
+    if (!nickname) {
+      setShowError(true);
+      inputRef.current?.focus();
+      return;
+    }
+    saveNickname(nickname);
+    onStart(nickname);
   };
 
   return (
@@ -44,27 +73,45 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
       {/* Main Interaction Container - Vertical Stack */}
       <div className="w-full max-w-md flex flex-col gap-5 md:gap-6 shrink-0">
           
-          {/* Input Section */}
-          <div className="w-full relative">
-            <label className="block text-center text-[10px] md:text-xs font-bold text-stone-400 uppercase tracking-wider mb-2">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 md:gap-6">
+            <div className="w-full">
+              <label htmlFor="nickname" className="block text-center text-[10px] md:text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">
                 Nickname
-            </label>
-            <input 
-                type="text" 
+              </label>
+              <input
+                id="nickname"
+                ref={inputRef}
+                type="text"
                 placeholder="Enter Nickname"
+                autoComplete="nickname"
                 maxLength={12}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-white/80 md:bg-white/50 border-2 border-stone-200 focus:border-k-blue focus:bg-white rounded-2xl px-5 py-4 text-k-navy font-bold placeholder-stone-300 outline-none transition-all shadow-sm focus:shadow-md text-center text-lg md:text-xl"
-            />
-          </div>
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setShowError(false);
+                }}
+                aria-required="true"
+                aria-invalid={showError}
+                aria-describedby={showError ? 'nickname-error' : undefined}
+                className={`w-full bg-white/80 md:bg-white/50 border-2 focus:bg-white rounded-2xl px-5 py-4 text-k-navy font-bold placeholder-stone-300 outline-none transition-all shadow-sm focus:shadow-md text-center text-lg md:text-xl ${showError ? 'border-k-red' : 'border-stone-200 focus:border-k-blue'}`}
+              />
+              {/* 안내가 나타나도 아래 버튼이 밀리지 않게 입력칸과 버튼 사이 간격에 겹쳐 표시 */}
+              <div className="relative">
+                {showError && (
+                  <p id="nickname-error" role="alert" className="absolute inset-x-0 top-0.5 text-center text-xs leading-4 font-sans font-bold text-k-red">
+                    Please enter a nickname
+                  </p>
+                )}
+              </div>
+            </div>
 
-          <button
-            onClick={handleStart}
-            className="w-full bg-k-yellow border-b-4 border-yellow-600 rounded-2xl active:border-b-0 active:translate-y-1 transition-all py-4 md:py-5 hover:brightness-105"
-          >
-            <span className="block text-2xl md:text-3xl font-black text-k-navy font-sans uppercase tracking-wide leading-none">Start</span>
-          </button>
+            <button
+              type="submit"
+              className="w-full bg-k-yellow border-b-4 border-yellow-600 rounded-2xl active:border-b-0 active:translate-y-1 transition-all py-4 md:py-5 hover:brightness-105"
+            >
+              <span className="block text-2xl md:text-3xl font-black text-k-navy font-sans uppercase tracking-wide leading-none">Start</span>
+            </button>
+          </form>
 
           {/* Leaderboard Button */}
           <div className="w-full mt-2">

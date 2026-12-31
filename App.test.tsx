@@ -14,7 +14,12 @@ const finishPreview = async () => {
   for (let i = 0; i < 4; i++) await advance(1000);
 };
 
+const nicknameInput = () => screen.getByLabelText('Nickname') as HTMLInputElement;
+
+const enterNickname = (name: string) => fireEvent.change(nicknameInput(), { target: { value: name } });
+
 const startNewGame = async () => {
+  enterNickname('한복이');
   fireEvent.click(screen.getByText('Start'));
   await finishPreview();
 };
@@ -105,6 +110,7 @@ describe('턴 수', () => {
 
 describe('미리보기 건너뛰기', () => {
   it('Skip을 누르면 바로 시작하고 시간은 0초부터 센다', async () => {
+    enterNickname('한복이');
     fireEvent.click(screen.getByText('Start'));
     await advance(1000);
     fireEvent.click(screen.getByText('Skip'));
@@ -164,7 +170,7 @@ describe('단계별 진행', () => {
     await advance(5000);
     // 미리보기가 끝난 직후부터 단계마다 2초씩
     expect(savedScores()).toEqual([
-      { player_name: 'Anonymous', turns: 31, time_taken: 10 },
+      { player_name: '한복이', turns: 31, time_taken: 10 },
     ]);
   });
 
@@ -196,5 +202,26 @@ describe('단계별 진행', () => {
     expect(screen.getByText('Stage 1/5')).toBeTruthy();
     expect(turns()).toBe('0');
     expect(pairs()).toBe('0/3');
+  });
+});
+
+describe('닉네임', () => {
+  it.each(['', '   '])('비어 있으면(%j) 시작하지 않고 안내한다', (name) => {
+    enterNickname(name);
+    fireEvent.click(screen.getByText('Start'));
+    expect(screen.getByRole('alert').textContent).toBe('Please enter a nickname');
+    expect(document.activeElement).toBe(nicknameInput());
+    expect(screen.queryByText('Stage 1/5')).toBeNull();
+
+    enterNickname('한');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('앞뒤 공백을 빼고 저장해 다음 방문 때 채운다', () => {
+    enterNickname('  한복이 ');
+    fireEvent.click(screen.getByText('Start'));
+    cleanup();
+    render(<App />);
+    expect(nicknameInput().value).toBe('한복이');
   });
 });
