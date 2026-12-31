@@ -257,8 +257,7 @@ const App: React.FC = () => {
     <div className="h-dvh flex flex-col items-center py-1 px-3 md:px-8 font-serif text-k-text overflow-hidden relative select-none bg-gradient-to-br from-[#F8F5F2] to-[#eeeae6]">
 
       {/* Background Decorative elements - Positioned for wider layout */}
-      <div className="absolute top-0 left-0 w-48 h-48 md:w-96 md:h-96 bg-k-red opacity-5 rounded-full -translate-x-1/3 -translate-y-1/3 blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-0 right-0 w-64 h-64 md:w-[32rem] md:h-[32rem] bg-k-blue opacity-5 rounded-full translate-x-1/3 translate-y-1/3 blur-3xl pointer-events-none"></div>
+      <div className="background-tint absolute inset-0 pointer-events-none"></div>
 
       {gameState === 'menu' ? (
         <div className="flex-1 flex w-full h-full overflow-y-auto">
