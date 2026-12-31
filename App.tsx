@@ -10,7 +10,7 @@ import { CardType, LeaderboardEntry, LoadStatus, SaveStatus } from './types';
 import { HANBOK_IMAGES, imageName } from './constants';
 import { STAGES } from './stages';
 import { preloadImages } from './lib/preloadImages';
-import { fetchScores, postScore } from './lib/scores';
+import { createPlayId, fetchScores, postScore } from './lib/scores';
 
 // 틀린 카드를 다시 뒤집기까지의 시간 (뒤집기 0.3초 + 흔들림 0.3초 + 여유)
 const MISMATCH_DELAY_MS = 800;
@@ -79,6 +79,8 @@ const App: React.FC = () => {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saving');
   const saveIdRef = useRef<number>(0); // 새 게임을 시작한 뒤 도착한 이전 결과 무시
 
+  const playIdRef = useRef<string>('');
+
   const loadLeaderboard = async () => {
     const loadId = ++leaderboardLoadIdRef.current;
     setLeaderboardStatus('loading');
@@ -145,6 +147,7 @@ const App: React.FC = () => {
   // 1단계부터 새로 시작. 턴과 시간은 여기서만 초기화하고 단계 사이에는 누적한다
   const startRun = () => {
     saveIdRef.current++;
+    playIdRef.current = createPlayId();
     setTurns(0);
     setTime(0);
     startStage(0);
@@ -248,7 +251,7 @@ const App: React.FC = () => {
   const saveScore = async () => {
     const saveId = ++saveIdRef.current;
     setSaveStatus('saving');
-    const failure = await postScore(playerName, turns, time);
+    const failure = await postScore(playIdRef.current, playerName, turns, time);
     if (!failure) loadLeaderboard();
     if (saveIdRef.current === saveId) setSaveStatus(failure ?? 'saved');
   };

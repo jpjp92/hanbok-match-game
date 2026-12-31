@@ -26,14 +26,19 @@ export const fetchScores = async (): Promise<LeaderboardEntry[]> => {
   }));
 };
 
+// 한 판을 구분하는 번호. 다시 시도할 때 같은 번호를 보내 두 번 저장되지 않게 한다.
+// crypto.randomUUID는 http 주소나 오래된 브라우저에서 쓸 수 없다
+export const createPlayId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
 // 저장되면 null, 아니면 실패 원인
-export const postScore = async (name: string, turns: number, time: number): Promise<SaveFailure | null> => {
+export const postScore = async (playId: string, name: string, turns: number, time: number): Promise<SaveFailure | null> => {
   if (!navigator.onLine) return 'offline';
   try {
     const { ok, status } = await request({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ player_name: name, turns, time_taken: time }),
+      body: JSON.stringify({ player_name: name, turns, time_taken: time, play_id: playId }),
     });
     if (ok) return null;
     console.error(`점수 저장 실패: HTTP ${status}`);

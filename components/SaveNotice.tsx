@@ -9,7 +9,7 @@ const FAILURES: Record<SaveFailure, { title: string; message: string; canRetry: 
   },
   'no-response': {
     title: 'No response from the server',
-    message: 'Your score may already be saved. Check the Hall of Fame before trying again.',
+    message: 'Your score may already be saved. You can try again safely. It will not be saved twice.',
     canRetry: true,
   },
   server: {

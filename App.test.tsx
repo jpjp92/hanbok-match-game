@@ -170,7 +170,7 @@ describe('단계별 진행', () => {
     await advance(5000);
     // 미리보기가 끝난 직후부터 단계마다 2초씩
     expect(savedScores()).toEqual([
-      { player_name: '한복이', turns: 31, time_taken: 10 },
+      { player_name: '한복이', turns: 31, time_taken: 10, play_id: expect.any(String) },
     ]);
   });
 
@@ -269,6 +269,22 @@ describe('점수 저장 안내', () => {
     screen.getByText('✓ Score saved');
     expect(savedScores()).toHaveLength(2);
     expect(savedScores()[1]).toEqual(savedScores()[0]);
+    expect(savedScores()[0].play_id).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it('새 게임은 다른 번호로 저장한다', async () => {
+    replyToSave(saved);
+    await clearAllStages();
+    fireEvent.click(screen.getByText('Play Again'));
+    await advance(0);
+    fireEvent.click(screen.getByText('Skip'));
+    for (let i = 0; i < STAGES.length; i++) {
+      await clearStage();
+      if (i < STAGES.length - 1) await goToNextStage();
+    }
+    const [first, second] = savedScores();
+    expect(second.play_id).toMatch(/^[0-9a-f]{32}$/);
+    expect(second.play_id).not.toBe(first.play_id);
   });
 
   it('15초 동안 응답이 없으면 안내한다', async () => {
