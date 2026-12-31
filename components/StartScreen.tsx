@@ -10,7 +10,7 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
   };
 
   return (
-    <div className="flex flex-col items-center justify-center w-full max-w-5xl mx-auto p-4 z-20 animate-fadeIn min-h-[60vh]">
+    <div className="flex flex-col items-center justify-center w-full max-w-5xl m-auto p-4 z-20 animate-fadeIn min-h-[60vh]">
       
       {/* Logo / Title Section */}
       <div className="text-center mb-8 md:mb-12 relative shrink-0">
@@ -22,6 +22,23 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
             <span className="text-k-blue">Han</span>bok <span className="text-k-red">Match</span>
         </h1>
         <p className="text-stone-500 font-serif italic text-lg md:text-xl">Clear all {STAGES.length} stages</p>
+        {/* 단계 수만큼 펼친 카드 장식. 색은 게임의 단계별 카드 뒷면과 같다. 높이가 낮은 화면에서는 숨김 */}
+        <div aria-hidden="true" className="flex justify-center mt-4 md:mt-5 pb-1 [@media(max-height:560px)]:hidden">
+          {STAGES.map((_, index) => {
+            const offset = index - (STAGES.length - 1) / 2;
+            return (
+              <span
+                key={index}
+                style={{ transform: `translateY(${offset * offset * 2}px) rotate(${offset * 8}deg)` }}
+                className={`w-9 h-12 md:w-11 md:h-14 -mx-1 flex items-center justify-center rounded-md md:rounded-lg border-2 border-white shadow-soft ${index % 2 === 0 ? 'bg-k-blue' : 'bg-k-red'}`}
+              >
+                <span className="w-4 h-4 md:w-5 md:h-5 flex items-center justify-center rounded-full bg-white border-2 border-k-yellow">
+                  <span className="w-1 h-1 rounded-full bg-k-red"></span>
+                </span>
+              </span>
+            );
+          })}
+        </div>
       </div>
 
       {/* Main Interaction Container - Vertical Stack */}
@@ -46,10 +63,7 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
             onClick={handleStart}
             className="w-full bg-k-yellow border-b-4 border-yellow-600 rounded-2xl active:border-b-0 active:translate-y-1 transition-all py-4 md:py-5 hover:brightness-105"
           >
-            <span className="block text-xl md:text-2xl font-black text-k-navy font-sans uppercase leading-none">Start</span>
-            <span className="block text-[11px] md:text-xs text-k-navy/70 font-sans font-bold leading-none mt-1.5">
-              {STAGES.map(stage => stage.pairs * 2).join(' → ')} cards
-            </span>
+            <span className="block text-2xl md:text-3xl font-black text-k-navy font-sans uppercase tracking-wide leading-none">Start</span>
           </button>
 
           {/* Leaderboard Button */}

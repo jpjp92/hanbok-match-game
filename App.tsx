@@ -271,7 +271,7 @@ const App: React.FC = () => {
       <div className="absolute bottom-0 right-0 w-64 h-64 md:w-[32rem] md:h-[32rem] bg-k-blue opacity-5 rounded-full translate-x-1/3 translate-y-1/3 blur-3xl pointer-events-none"></div>
 
       {gameState === 'menu' ? (
-        <div className="flex-1 flex items-center justify-center w-full h-full overflow-y-auto">
+        <div className="flex-1 flex w-full h-full overflow-y-auto">
           <StartScreen
             onStart={startGame}
             onShowLeaderboard={() => setLeaderboardOpen(true)}
