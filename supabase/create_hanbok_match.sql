@@ -18,6 +18,10 @@ CREATE TABLE IF NOT EXISTS hanbok_match.scores (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 한 판에 하나씩 붙는 번호. 같은 판의 점수가 두 번 저장되지 않게 한다 (이 열이 생기기 전 기록은 NULL)
+ALTER TABLE hanbok_match.scores
+  ADD COLUMN IF NOT EXISTS play_id UUID UNIQUE;
+
 -- 순위표 정렬과 같은 순서
 CREATE INDEX IF NOT EXISTS scores_ranking_idx
   ON hanbok_match.scores (turns, time_taken, created_at DESC);
@@ -33,6 +37,9 @@ REVOKE ALL ON SCHEMA hanbok_match FROM anon, authenticated;
 
 GRANT USAGE ON SCHEMA hanbok_match TO service_role;
 GRANT SELECT ON hanbok_match.scores TO service_role;
-GRANT INSERT (player_name, turns, time_taken) ON hanbok_match.scores TO service_role;
+GRANT INSERT (player_name, turns, time_taken, play_id) ON hanbok_match.scores TO service_role;
+
+-- 서버가 바뀐 구조를 바로 알게 한다
+NOTIFY pgrst, 'reload schema';
 
 COMMIT;

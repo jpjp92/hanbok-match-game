@@ -11,6 +11,7 @@
 
 - 브라우저는 DB에 직접 접속하지 않고 서버 함수(`api/scores.ts`)를 거친다.
 - 서버는 Vercel 환경 변수 `SUPABASE_URL`, `SUPABASE_ANON_KEY`로 접속한다. **이름과 달리 `SUPABASE_ANON_KEY`에는 서버 전용 `service_role` 키가 들어 있다.** `VITE_`로 시작하는 변수에 넣으면 브라우저에 노출되므로 넣지 않는다.
+- `play_id`는 한 판에 하나씩 붙는 번호다. 다시 시도해도 같은 번호를 보내므로 같은 판이 두 번 저장되지 않는다. 이 열이 생기기 전 기록은 비어 있다.
 - `hanbok_match`는 `service_role`만 조회와 등록을 할 수 있다. 수정과 삭제는 SQL Editor에서만 한다.
 
 ## 2. 처음 설정
@@ -103,6 +104,7 @@ ORDER BY conname;
 | :--- | :--- | :--- |
 | `PGRST106` Invalid schema | Exposed schemas에 `hanbok_match`가 없음 | 2-2 설정 |
 | `42501` permission denied | 접속한 키에 권한이 없음 | 5번으로 권한을 확인하고 2-1 SQL을 다시 실행. 권한이 정상이면 Vercel의 키 종류 확인 |
+| `PGRST204` 또는 `42703` play_id 열 없음 | `play_id` 열을 추가하기 전 구조 | 2-1 SQL을 다시 실행. 기존 기록은 그대로 유지됨 |
 | `23514` check constraint | 저장할 값이 제한을 벗어남 | 아래 단계 구성 변경 확인 |
 
 ## 7. 단계 구성을 바꿀 때

@@ -20,15 +20,19 @@ export const MIN_TURNS = 31;
 const MAX_TURNS = 9999;
 const MAX_TIME_SECONDS = 24 * 60 * 60;
 const MAX_NAME_LENGTH = 12; // StartScreen의 입력 제한과 동일
+const PLAY_ID_FORMAT = /^[0-9a-f]{32}$/; // lib/scores.ts의 createPlayId
+const UNIQUE_VIOLATION = '23505';
 const TOP_COUNT = 10; // 순위표에 표시하는 수와 동일
 
 const isIntegerInRange = (value: unknown, min: number, max: number): value is number =>
     Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
 
+type Score = { player_name: string; turns: number; time_taken: number; play_id?: string };
+
 // 유효하면 저장할 값, 아니면 null
-const parseScore = (body: unknown) => {
+const parseScore = (body: unknown): Score | null => {
     if (typeof body !== 'object' || body === null) return null;
-    const { player_name, turns, time_taken } = body as Record<string, unknown>;
+    const { player_name, turns, time_taken, play_id } = body as Record<string, unknown>;
 
     // 배포 전에 열어 둔 Easy·Normal 화면에서 보낸 점수는 섞이지 않게 거절
     if ('difficulty' in body) return null;
@@ -40,7 +44,11 @@ const parseScore = (body: unknown) => {
     if (!isIntegerInRange(turns, MIN_TURNS, MAX_TURNS)) return null;
     if (!isIntegerInRange(time_taken, 0, MAX_TIME_SECONDS)) return null;
 
-    return { player_name: name, turns, time_taken };
+    // 배포 전에 열어 둔 화면은 번호를 보내지 않으므로 없어도 저장
+    if (play_id === undefined) return { player_name: name, turns, time_taken };
+    if (typeof play_id !== 'string' || !PLAY_ID_FORMAT.test(play_id)) return null;
+
+    return { player_name: name, turns, time_taken, play_id };
 };
 
 const readBody = (req: ApiRequest): unknown => {
@@ -83,14 +91,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         }
 
         try {
-            const { data, error } = await supabase
-                .from('scores')
-                .insert(score)
-                .select()
-                .single();
+            const { error } = await supabase.from('scores').insert(score);
 
+            // 이미 저장된 판을 다시 보낸 경우. 저장된 것이므로 성공으로 답한다
+            if (error?.code === UNIQUE_VIOLATION) return res.status(200).json({ saved: true });
             if (error) throw error;
-            return res.status(201).json(data);
+            return res.status(201).json({ saved: true });
         } catch (e) {
             console.error('[POST /api/scores] Error:', e);
             return res.status(500).json({ error: '점수를 저장하지 못했습니다.' });
