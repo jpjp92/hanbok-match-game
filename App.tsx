@@ -5,10 +5,11 @@ import StartScreen from './components/StartScreen';
 import Leaderboard from './components/Leaderboard';
 import ConfirmDialog from './components/ConfirmDialog';
 import EnvBadge from './components/EnvBadge';
-import { CardType, LeaderboardEntry } from './types';
+import { CardType, LeaderboardEntry, LoadStatus, SaveStatus } from './types';
 import { HANBOK_IMAGES } from './constants';
 import { STAGES } from './stages';
 import { preloadImages } from './lib/preloadImages';
+import { fetchScores, postScore } from './lib/scores';
 
 // 틀린 카드를 다시 뒤집기까지의 시간 (뒤집기 0.3초 + 흔들림 0.3초 + 여유)
 const MISMATCH_DELAY_MS = 800;
@@ -16,6 +17,24 @@ const MISMATCH_DELAY_MS = 800;
 const RESULT_DELAY_MS = 800;
 // 이전 easy·normal 기록과 섞이지 않게 별도 키 사용
 const LEADERBOARD_KEY = 'hanbok-leaderboard-stages';
+
+// 저장소를 쓸 수 없거나 내용이 깨져도 게임은 계속되어야 한다
+const readCachedLeaderboard = (): LeaderboardEntry[] => {
+  try {
+    const cached = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) ?? '[]');
+    return Array.isArray(cached) ? cached : [];
+  } catch {
+    return [];
+  }
+};
+
+const cacheLeaderboard = (entries: LeaderboardEntry[]) => {
+  try {
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(entries));
+  } catch {
+    // 다음에 서버에서 다시 받으면 된다
+  }
+};
 
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<'menu' | 'playing'>('menu');
@@ -46,43 +65,37 @@ const App: React.FC = () => {
   const [leaderboardOpen, setLeaderboardOpen] = useState<boolean>(false);
   const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
 
-  // Load leaderboard from /api/scores on mount (localStorage as fallback)
+  const [leaderboardStatus, setLeaderboardStatus] = useState<LoadStatus>('loading');
+  const leaderboardLoadIdRef = useRef<number>(0); // 늦게 도착한 이전 응답 무시
+
+  // 마지막 단계를 깬 뒤의 점수 저장 상태
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saving');
+  const saveIdRef = useRef<number>(0); // 새 게임을 시작한 뒤 도착한 이전 결과 무시
+
+  const loadLeaderboard = async () => {
+    const loadId = ++leaderboardLoadIdRef.current;
+    setLeaderboardStatus('loading');
+    try {
+      const entries = await fetchScores();
+      if (leaderboardLoadIdRef.current !== loadId) return;
+      setLeaderboardEntries(entries);
+      setLeaderboardStatus('ready');
+      cacheLeaderboard(entries);
+    } catch (e) {
+      if (leaderboardLoadIdRef.current !== loadId) return;
+      console.warn('순위표 로드 실패:', e);
+      setLeaderboardEntries(prev => (prev.length > 0 ? prev : readCachedLeaderboard()));
+      setLeaderboardStatus('error');
+    }
+  };
+
+  const openLeaderboard = () => {
+    setLeaderboardOpen(true);
+    loadLeaderboard();
+  };
+
   useEffect(() => {
-    const loadScores = async () => {
-      try {
-        const response = await fetch('/api/scores');
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const data: any[] = await response.json();
-
-        if (data && data.length > 0) {
-          const entries: LeaderboardEntry[] = data.map(row => ({
-            id: row.id.toString(),
-            name: row.player_name,
-            turns: row.turns,
-            time: row.time_taken,
-            timestamp: new Date(row.created_at).getTime()
-          }));
-          setLeaderboardEntries(entries);
-          localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(entries));
-          return;
-        }
-      } catch (e) {
-        console.warn('/api/scores 로드 실패, localStorage 폴백:', e);
-      }
-
-      // API 실패 시 localStorage 폴백
-      const saved = localStorage.getItem(LEADERBOARD_KEY);
-      if (saved) {
-        try {
-          setLeaderboardEntries(JSON.parse(saved));
-        } catch (e) {
-          console.error('Failed to parse leaderboard', e);
-        }
-      }
-    };
-
-    loadScores();
+    loadLeaderboard();
   }, []);
 
   // 메뉴에 있는 동안 전체 이미지를 미리 받아둠
@@ -124,6 +137,7 @@ const App: React.FC = () => {
 
   // 1단계부터 새로 시작. 턴과 시간은 여기서만 초기화하고 단계 사이에는 누적한다
   const startRun = () => {
+    saveIdRef.current++;
     setTurns(0);
     setTime(0);
     startStage(0);
@@ -191,36 +205,11 @@ const App: React.FC = () => {
   };
 
   const saveScore = async () => {
-    const newEntry: LeaderboardEntry = {
-      id: Date.now().toString(),
-      name: playerName,
-      turns,
-      time,
-      timestamp: Date.now()
-    };
-
-    // 1) 로컬 상태 & localStorage 즉시 반영 (UI 반응성)
-    const updatedEntries = [...leaderboardEntries, newEntry];
-    setLeaderboardEntries(updatedEntries);
-    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(updatedEntries));
-
-    // 2) /api/scores 서버리스 함수로 저장 (Supabase key 노출 없음)
-    try {
-      const response = await fetch('/api/scores', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          player_name: playerName,
-          turns,
-          time_taken: time,
-        }),
-      });
-
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      console.log('✅ 점수가 저장되었습니다.');
-    } catch (e) {
-      console.error('❌ 점수 저장 실패 (localStorage에는 저장됨):', e);
-    }
+    const saveId = ++saveIdRef.current;
+    setSaveStatus('saving');
+    const failure = await postScore(playerName, turns, time);
+    if (!failure) loadLeaderboard();
+    if (saveIdRef.current === saveId) setSaveStatus(failure ?? 'saved');
   };
 
   useEffect(() => {
@@ -274,7 +263,7 @@ const App: React.FC = () => {
         <div className="flex-1 flex w-full h-full overflow-y-auto">
           <StartScreen
             onStart={startGame}
-            onShowLeaderboard={() => setLeaderboardOpen(true)}
+            onShowLeaderboard={openLeaderboard}
           />
         </div>
       ) : (
@@ -377,10 +366,12 @@ const App: React.FC = () => {
           nextCardCount={isLastStage ? null : STAGES[stageIndex + 1].pairs * 2}
           turns={turns}
           time={time}
+          saveStatus={saveStatus}
+          onRetrySave={saveScore}
           onNextStage={() => startStage(stageIndex + 1)}
           onRestart={startRun}
           onToMenu={backToMenu}
-          onShowLeaderboard={() => setLeaderboardOpen(true)}
+          onShowLeaderboard={openLeaderboard}
         />
       )}
 
@@ -398,6 +389,8 @@ const App: React.FC = () => {
         isOpen={leaderboardOpen}
         onClose={() => setLeaderboardOpen(false)}
         entries={leaderboardEntries}
+        status={leaderboardStatus}
+        onRetry={loadLeaderboard}
       />
 
       <EnvBadge />

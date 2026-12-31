@@ -1,7 +1,8 @@
 import React from 'react';
 import { ModalProps } from '../types';
+import SaveNotice from './SaveNotice';
 
-const Modal: React.FC<ModalProps> = ({ stage, nextCardCount, turns, time, onNextStage, onRestart, onToMenu, onShowLeaderboard }) => {
+const Modal: React.FC<ModalProps> = ({ stage, nextCardCount, turns, time, saveStatus, onRetrySave, onNextStage, onRestart, onToMenu, onShowLeaderboard }) => {
   const isFinal = nextCardCount === null;
 
   return (
@@ -10,7 +11,7 @@ const Modal: React.FC<ModalProps> = ({ stage, nextCardCount, turns, time, onNext
       <div className="absolute inset-0 bg-k-navy/60 backdrop-blur-md animate-fadeIn"></div>
       
       {/* Modal Content */}
-      <div className="relative bg-white rounded-3xl shadow-2xl p-8 md:p-10 max-w-sm w-full text-center border border-white/50 overflow-hidden animate-fadeInUp">
+      <div className="relative bg-white rounded-3xl shadow-2xl p-8 md:p-10 max-w-sm w-full text-center border border-white/50 max-h-full overflow-y-auto animate-fadeInUp">
         
         {/* Decorative corner patterns */}
         <div className="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-k-red rounded-tl-2xl opacity-20"></div>
@@ -26,7 +27,7 @@ const Modal: React.FC<ModalProps> = ({ stage, nextCardCount, turns, time, onNext
           {isFinal ? 'All Stages Clear!' : `Stage ${stage} Clear!`}
         </h2>
         
-        <div className="flex justify-center gap-6 mb-8 text-stone-600">
+        <div className={`flex justify-center gap-6 ${isFinal ? 'mb-5' : 'mb-8'} text-stone-600`}>
             <div className="flex flex-col">
                 <span className="text-xs uppercase font-bold tracking-wider text-stone-400">Total Turns</span>
                 <strong className="text-k-blue text-2xl font-black">{turns}</strong>
@@ -38,6 +39,8 @@ const Modal: React.FC<ModalProps> = ({ stage, nextCardCount, turns, time, onNext
             </div>
         </div>
         
+        {isFinal && <SaveNotice status={saveStatus} onRetry={onRetrySave} />}
+
         {!isFinal ? (
           <button
               autoFocus
