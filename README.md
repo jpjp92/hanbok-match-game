@@ -71,12 +71,12 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 | 브랜치 | Vercel 환경 | 화면 표시 |
 | :--- | :--- | :--- |
 | `main` | Production | 없음 |
-| `staging` | Preview | `STAGING` |
+| `dev` | Preview | `PREVIEW` |
 | `feature/*`, `fix/*` | Preview | `PREVIEW` |
 
-흐름: `feature/*` → PR → `staging`에서 확인 → PR → `main`
+흐름: `feature/*` → PR → `dev`에서 확인 → PR → `main`
 
-`main`과 `staging`으로 가는 PR에서는 GitHub Actions가 타입 검사와 빌드를 실행합니다.
+`main`과 `dev`으로 가는 PR에서는 GitHub Actions가 타입 검사와 빌드를 실행합니다.
 
 DB 구성과 쿼리는 [docs/DATABASE.md](docs/DATABASE.md)를 참고하세요.
 
