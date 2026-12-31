@@ -78,6 +78,8 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 `main`과 `staging`으로 가는 PR에서는 GitHub Actions가 타입 검사와 빌드를 실행합니다.
 
+DB 구성과 쿼리는 [docs/DATABASE.md](docs/DATABASE.md)를 참고하세요.
+
 > PoC 단계라 모든 환경이 같은 Supabase DB를 사용합니다. Preview와 스테이징에서 저장한 점수도 실제 순위표에 표시됩니다.
 
 ---
