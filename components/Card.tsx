@@ -1,15 +1,15 @@
 import React from 'react';
 import { CardProps } from '../types';
 
-const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, difficulty, mismatched }) => {
+const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, backColor, mismatched }) => {
   const handleClick = () => {
     if (!disabled && !flipped) {
       handleChoice(card);
     }
   };
 
-  // Determine card back color based on difficulty (Cheong-Hong: Blue-Red traditional concept)
-  const backColorClass = difficulty === 'easy' ? 'bg-[#4A6FA5]' : 'bg-[#d65050]';
+  // Determine card back color based on stage (Cheong-Hong: Blue-Red traditional concept)
+  const backColorClass = backColor === 'blue' ? 'bg-[#4A6FA5]' : 'bg-[#d65050]';
 
   // 뒤집힌 뒤 맞으면 살짝 커지고, 틀리면 흔들림
   const resultAnimation = card.matched ? 'motion-safe:animate-pop' : mismatched ? 'motion-safe:animate-shake' : '';

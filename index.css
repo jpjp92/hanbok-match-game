@@ -4,8 +4,8 @@
 
 @layer components {
     /*
-     * 게임 화면: 카드 판은 항상 4열 정사각형 틀이다. 카드 수가 달라져도 틀의 크기와 위치,
-     * 카드 크기가 같고, 줄 수가 적으면 틀 안에서 가운데에 놓인다.
+     * 게임 화면: 카드 판은 항상 같은 크기의 정사각형 틀이다. 단계마다 열 수(--columns)만 달라지고,
+     * 줄 수가 적으면 카드가 틀 안에서 가운데에 놓인다.
      * 화면 높이를 넘지 않게 틀의 폭을 제한하므로 스크롤이 생기지 않는다.
      */
     .game-area {
@@ -46,7 +46,7 @@
 
     .card-board {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
         align-content: center;
         gap: var(--gap);
         width: var(--board-size);

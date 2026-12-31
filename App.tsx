@@ -5,16 +5,21 @@ import StartScreen from './components/StartScreen';
 import Leaderboard from './components/Leaderboard';
 import ConfirmDialog from './components/ConfirmDialog';
 import EnvBadge from './components/EnvBadge';
-import { CardType, Difficulty, LeaderboardEntry } from './types';
+import { CardType, LeaderboardEntry } from './types';
 import { HANBOK_IMAGES } from './constants';
+import { STAGES } from './stages';
 import { preloadImages } from './lib/preloadImages';
 
 // 틀린 카드를 다시 뒤집기까지의 시간 (뒤집기 0.3초 + 흔들림 0.3초 + 여유)
 const MISMATCH_DELAY_MS = 800;
+// 마지막 짝이 뒤집힌 것을 보여준 뒤 결과 창을 열기까지의 시간
+const RESULT_DELAY_MS = 800;
+// 이전 easy·normal 기록과 섞이지 않게 별도 키 사용
+const LEADERBOARD_KEY = 'hanbok-leaderboard-stages';
 
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<'menu' | 'playing'>('menu');
-  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const [stageIndex, setStageIndex] = useState<number>(0);
   const [playerName, setPlayerName] = useState<string>('');
 
   const [cards, setCards] = useState<CardType[]>([]);
@@ -24,7 +29,7 @@ const App: React.FC = () => {
   const [choiceOne, setChoiceOne] = useState<CardType | null>(null);
   const [choiceTwo, setChoiceTwo] = useState<CardType | null>(null);
   const [disabled, setDisabled] = useState<boolean>(false);
-  const [isWon, setIsWon] = useState<boolean>(false);
+  const [showResult, setShowResult] = useState<boolean>(false);
 
   // 이미지 로딩 단계 — 모든 카드 이미지가 준비될 때까지 뒷면 유지
   const [isLoadingImages, setIsLoadingImages] = useState<boolean>(false);
@@ -54,13 +59,12 @@ const App: React.FC = () => {
           const entries: LeaderboardEntry[] = data.map(row => ({
             id: row.id.toString(),
             name: row.player_name,
-            difficulty: row.difficulty as Difficulty,
             turns: row.turns,
             time: row.time_taken,
             timestamp: new Date(row.created_at).getTime()
           }));
           setLeaderboardEntries(entries);
-          localStorage.setItem('hanbok-leaderboard', JSON.stringify(entries));
+          localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(entries));
           return;
         }
       } catch (e) {
@@ -68,7 +72,7 @@ const App: React.FC = () => {
       }
 
       // API 실패 시 localStorage 폴백
-      const saved = localStorage.getItem('hanbok-leaderboard');
+      const saved = localStorage.getItem(LEADERBOARD_KEY);
       if (saved) {
         try {
           setLeaderboardEntries(JSON.parse(saved));
@@ -86,16 +90,20 @@ const App: React.FC = () => {
     preloadImages(HANBOK_IMAGES);
   }, []);
 
-  // Timer Logic — 이미지 로딩·preview·확인 창 표시 중에는 멈춤
+  const stage = STAGES[stageIndex];
+  const isLastStage = stageIndex === STAGES.length - 1;
+  const isCleared = cards.length > 0 && cards.every(card => card.matched);
+
+  // Timer Logic — 이미지 로딩·preview·확인 창 표시 중과 단계를 깬 뒤에는 멈춤
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
-    if (gameState === 'playing' && !isWon && !isLoadingImages && !isPreviewing && !pendingAction) {
+    if (gameState === 'playing' && !isCleared && !isLoadingImages && !isPreviewing && !pendingAction) {
       interval = setInterval(() => {
         setTime((prev) => prev + 1);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [gameState, isWon, isLoadingImages, isPreviewing, pendingAction]);
+  }, [gameState, isCleared, isLoadingImages, isPreviewing, pendingAction]);
 
   // Preview 카운트다운
   useEffect(() => {
@@ -108,20 +116,22 @@ const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [isPreviewing, previewCountdown]);
 
-  const startGame = (selectedDifficulty: Difficulty, name: string) => {
-    setDifficulty(selectedDifficulty);
+  const startGame = (name: string) => {
     setPlayerName(name);
     setGameState('playing');
-    shuffleCards(selectedDifficulty);
+    startRun();
   };
 
-  const shuffleCards = (diff: Difficulty = difficulty) => {
-    const cardCount = diff === 'easy' ? 6 : 8; // Easy: 12 cards, Normal: 16 cards
+  // 1단계부터 새로 시작. 턴과 시간은 여기서만 초기화하고 단계 사이에는 누적한다
+  const startRun = () => {
+    setTurns(0);
+    setTime(0);
+    startStage(0);
+  };
 
-    // Randomly select 'cardCount' images from the full pool of 15 images
-    // This ensures all animals get a chance to appear in different games
-    const shuffledSource = [...HANBOK_IMAGES].sort(() => Math.random() - 0.5);
-    const selection = shuffledSource.slice(0, cardCount);
+  const startStage = (index: number) => {
+    // 전체 그림에서 이 단계에 쓸 만큼 무작위로 고름
+    const selection = [...HANBOK_IMAGES].sort(() => Math.random() - 0.5).slice(0, STAGES[index].pairs);
 
     const shuffledCards = [...selection, ...selection]
       .sort(() => Math.random() - 0.5)
@@ -134,10 +144,9 @@ const App: React.FC = () => {
 
     setChoiceOne(null);
     setChoiceTwo(null);
+    setStageIndex(index);
     setCards(shuffledCards);
-    setTurns(0);
-    setTime(0);
-    setIsWon(false);
+    setShowResult(false);
     setDisabled(false);
 
     // 이미지가 모두 준비된 뒤 한 번에 공개하고 preview 시작 (재시작 포함)
@@ -148,7 +157,7 @@ const App: React.FC = () => {
       if (loadIdRef.current !== loadId) return;
       setIsLoadingImages(false);
       setIsPreviewing(true);
-      setPreviewCountdown(10);
+      setPreviewCountdown(STAGES[index].previewSeconds);
     });
   };
 
@@ -163,21 +172,21 @@ const App: React.FC = () => {
     setGameState('menu');
     setChoiceOne(null);
     setChoiceTwo(null);
-    setIsWon(false);
+    setShowResult(false);
     setLeaderboardOpen(false);
   };
 
-  // 카드를 한 장이라도 뒤집은 뒤에만 확인
-  const hasProgress = turns > 0 || choiceOne !== null;
+  // 카드를 한 장이라도 뒤집었거나 2단계 이상일 때만 확인
+  const hasProgress = stageIndex > 0 || turns > 0 || choiceOne !== null;
 
   const runAction = (action: 'restart' | 'menu') => {
     setPendingAction(null);
-    if (action === 'restart') shuffleCards();
+    if (action === 'restart') startRun();
     else backToMenu();
   };
 
   const requestAction = (action: 'restart' | 'menu') => {
-    if (hasProgress && !isWon) setPendingAction(action);
+    if (hasProgress && !(isCleared && isLastStage)) setPendingAction(action);
     else runAction(action);
   };
 
@@ -185,7 +194,6 @@ const App: React.FC = () => {
     const newEntry: LeaderboardEntry = {
       id: Date.now().toString(),
       name: playerName,
-      difficulty,
       turns,
       time,
       timestamp: Date.now()
@@ -194,7 +202,7 @@ const App: React.FC = () => {
     // 1) 로컬 상태 & localStorage 즉시 반영 (UI 반응성)
     const updatedEntries = [...leaderboardEntries, newEntry];
     setLeaderboardEntries(updatedEntries);
-    localStorage.setItem('hanbok-leaderboard', JSON.stringify(updatedEntries));
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(updatedEntries));
 
     // 2) /api/scores 서버리스 함수로 저장 (Supabase key 노출 없음)
     try {
@@ -203,7 +211,6 @@ const App: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           player_name: playerName,
-          difficulty,
           turns,
           time_taken: time,
         }),
@@ -238,11 +245,11 @@ const App: React.FC = () => {
   }, [choiceOne, choiceTwo]);
 
   useEffect(() => {
-    if (cards.length > 0 && cards.every(card => card.matched) && !isWon) {
-      setIsWon(true);
-      saveScore();
-    }
-  }, [cards]);
+    if (!isCleared) return;
+    if (isLastStage) saveScore();
+    const timer = setTimeout(() => setShowResult(true), RESULT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isCleared]);
 
   const resetTurn = () => {
     setChoiceOne(null);
@@ -271,7 +278,7 @@ const App: React.FC = () => {
           />
         </div>
       ) : (
-        // 현황판·안내 띠·카드 판의 크기와 위치는 난이도와 진행 상태가 바뀌어도 같다. 크기는 index.css의 .game-area
+        // 현황판·안내 띠·카드 판의 크기와 위치는 단계와 진행 상태가 바뀌어도 같다. 크기는 index.css의 .game-area
         <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto custom-scrollbar">
           <div className="game-area m-auto py-1 flex flex-col short:flex-row short:items-center gap-2 md:gap-3">
             <div className="w-full short:flex-1 short:min-w-0 flex flex-col gap-2 md:gap-3">
@@ -289,7 +296,7 @@ const App: React.FC = () => {
                       Hanbok Match
                     </h1>
                     <p className="text-[10px] md:text-xs font-sans text-stone-500 font-bold uppercase tracking-wide mt-0.5 truncate">
-                      {difficulty} • {playerName}
+                      <span className="text-k-red">Stage {stageIndex + 1}/{STAGES.length}</span> • {playerName}
                     </p>
                   </div>
                   <button
@@ -341,7 +348,10 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <div className="card-board flex-shrink-0 mx-auto short:mx-0 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft">
+            <div
+              style={{ '--columns': stage.columns } as React.CSSProperties}
+              className="card-board flex-shrink-0 mx-auto short:mx-0 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft"
+            >
               {cards.map(card => (
                 <Card
                   key={card.id}
@@ -349,7 +359,7 @@ const App: React.FC = () => {
                   handleChoice={handleChoice}
                   flipped={card === choiceOne || card === choiceTwo || card.matched || isPreviewing}
                   disabled={disabled || isLoadingImages || isPreviewing}
-                  difficulty={difficulty}
+                  backColor={stageIndex % 2 === 0 ? 'blue' : 'red'}
                   mismatched={isMismatch && (card === choiceOne || card === choiceTwo)}
                 />
               ))}
@@ -361,11 +371,14 @@ const App: React.FC = () => {
 
 
 
-      {isWon && (
+      {showResult && !pendingAction && (
         <Modal
+          stage={stageIndex + 1}
+          nextCardCount={isLastStage ? null : STAGES[stageIndex + 1].pairs * 2}
           turns={turns}
           time={time}
-          onRestart={() => shuffleCards()}
+          onNextStage={() => startStage(stageIndex + 1)}
+          onRestart={startRun}
           onToMenu={backToMenu}
           onShowLeaderboard={() => setLeaderboardOpen(true)}
         />
@@ -374,7 +387,7 @@ const App: React.FC = () => {
       {pendingAction && (
         <ConfirmDialog
           title={pendingAction === 'restart' ? 'Restart game?' : 'Leave game?'}
-          message="Your current progress will be lost."
+          message={pendingAction === 'restart' ? 'You will start again from Stage 1.' : 'Your current progress will be lost.'}
           confirmLabel={pendingAction === 'restart' ? 'Restart' : 'Leave'}
           onConfirm={() => runAction(pendingAction)}
           onCancel={() => setPendingAction(null)}
@@ -385,7 +398,6 @@ const App: React.FC = () => {
         isOpen={leaderboardOpen}
         onClose={() => setLeaderboardOpen(false)}
         entries={leaderboardEntries}
-        initialTab={difficulty}
       />
 
       <EnvBadge />

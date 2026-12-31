@@ -1,6 +1,8 @@
 // api/ 안에 두면 Vercel이 서버리스 함수로 배포하므로 tests/에 둔다
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiRequest, ApiResponse } from '../api/scores';
+import { STAGES } from '../stages';
 
 type Handler = (req: ApiRequest, res: ApiResponse) => Promise<unknown>;
 
@@ -39,18 +41,18 @@ const call = async (req: object) => {
   return result;
 };
 
-const valid = { player_name: '한복이', difficulty: 'easy', turns: 6, time_taken: 10 };
+const valid = { player_name: '한복이', turns: 31, time_taken: 10 };
 const post = (body: unknown) => call({ method: 'POST', body });
 
 describe('POST /api/scores', () => {
   it.each([
-    ['Easy 최소 턴', valid],
-    ['Normal 최소 턴', { ...valid, difficulty: 'normal', turns: 8 }],
+    ['최소 턴', valid],
     ['12자 닉네임', { ...valid, player_name: '가'.repeat(12) }],
   ])('정상 점수를 저장한다: %s', async (_, body) => {
     dbFetch.mockImplementation(async () => json({ id: 1, ...body }, 201));
     expect((await post(body)).status).toBe(201);
     expect(JSON.parse(dbFetch.mock.calls[0][1]!.body as string)).toEqual(body);
+    expect(new Headers(dbFetch.mock.calls[0][1]!.headers).get('Content-Profile')).toBe('hanbok_match');
   });
 
   it('닉네임 앞뒤 공백과 정해지지 않은 필드는 저장하지 않는다', async () => {
@@ -65,13 +67,11 @@ describe('POST /api/scores', () => {
     ['빈 닉네임', { ...valid, player_name: '   ' }],
     ['13자 닉네임', { ...valid, player_name: '가'.repeat(13) }],
     ['문자열이 아닌 닉네임', { ...valid, player_name: { a: 1 } }],
-    ['없는 난이도', { ...valid, difficulty: 'hard' }],
-    ['객체 기본 속성 이름의 난이도', { ...valid, difficulty: 'toString' }],
-    ['Easy 최소 턴 미만', { ...valid, turns: 5 }],
-    ['Normal 최소 턴 미만', { ...valid, difficulty: 'normal', turns: 7 }],
+    ['이전 Easy 화면의 점수', { ...valid, difficulty: 'easy' }],
+    ['최소 턴 미만', { ...valid, turns: 30 }],
     ['음수 턴', { ...valid, turns: -1 }],
-    ['소수 턴', { ...valid, turns: 6.5 }],
-    ['문자열 턴', { ...valid, turns: '6' }],
+    ['소수 턴', { ...valid, turns: 31.5 }],
+    ['문자열 턴', { ...valid, turns: '31' }],
     ['너무 큰 턴', { ...valid, turns: 10000 }],
     ['음수 시간', { ...valid, time_taken: -1 }],
     ['시간 누락', { ...valid, time_taken: undefined }],
@@ -95,30 +95,33 @@ describe('POST /api/scores', () => {
 });
 
 describe('GET /api/scores', () => {
-  it('난이도별로 상위 10건씩 조회해 합친다', async () => {
-    dbFetch.mockImplementation(async (url) => {
-      const difficulty = new URL(String(url)).searchParams.get('difficulty')!.replace('eq.', '');
-      return json([{ id: difficulty, difficulty }]);
-    });
+  it('상위 10건 조회한다', async () => {
+    dbFetch.mockImplementation(async () => json([{ id: 1 }]));
     const { status, body, headers } = await call({ method: 'GET' });
 
     expect(status).toBe(200);
-    expect(body.map((row: { id: string }) => row.id)).toEqual(['easy', 'normal']);
+    expect(body).toEqual([{ id: 1 }]);
     expect(headers).not.toHaveProperty('Access-Control-Allow-Origin');
-    for (const [url] of dbFetch.mock.calls) {
-      const params = new URL(String(url)).searchParams;
-      expect(params.get('limit')).toBe('10');
-      expect(params.get('order')).toBe('turns.asc,time_taken.asc,created_at.desc');
-    }
+    expect(dbFetch).toHaveBeenCalledTimes(1);
+    expect(new URL(String(dbFetch.mock.calls[0][0])).pathname).toBe('/rest/v1/scores');
+    expect(new Headers(dbFetch.mock.calls[0][1]!.headers).get('Accept-Profile')).toBe('hanbok_match');
+    const params = new URL(String(dbFetch.mock.calls[0][0])).searchParams;
+    expect(params.get('limit')).toBe('10');
+    expect(params.get('order')).toBe('turns.asc,time_taken.asc,created_at.desc');
   });
 
-  it('한쪽 조회라도 실패하면 500', async () => {
-    dbFetch.mockImplementation(async (url) =>
-      String(url).includes('eq.easy') ? json([]) : json({ message: 'secret detail' }, 400));
+  it('조회에 실패하면 500이고 오류 내용을 노출하지 않는다', async () => {
+    dbFetch.mockImplementation(async () => json({ message: 'secret detail' }, 400));
     const { status, body } = await call({ method: 'GET' });
     expect(status).toBe(500);
     expect(JSON.stringify(body)).not.toContain('secret detail');
   });
+});
+
+it('최소 턴은 모든 단계의 짝 수 합계와 같다', async () => {
+  const { MIN_TURNS } = await import('../api/scores');
+  expect(MIN_TURNS).toBe(STAGES.reduce((sum, stage) => sum + stage.pairs, 0));
+  expect(readFileSync('supabase/create_hanbok_match.sql', 'utf8')).toContain(`turns BETWEEN ${MIN_TURNS} AND`);
 });
 
 it('지원하지 않는 메서드는 405', async () => {

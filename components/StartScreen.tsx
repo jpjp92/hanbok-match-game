@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { StartScreenProps } from '../types';
+import { STAGES } from '../stages';
 
 const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard }) => {
   const [name, setName] = useState('');
 
-  const handleStart = (difficulty: 'easy' | 'normal') => {
-    const finalName = name.trim() || 'Anonymous';
-    onStart(difficulty, finalName);
+  const handleStart = () => {
+    onStart(name.trim() || 'Anonymous');
   };
 
   return (
@@ -21,7 +21,7 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
         <h1 className="text-5xl sm:text-6xl md:text-8xl font-black text-k-navy mb-3 md:mb-6 tracking-tight drop-shadow-sm leading-tight">
             <span className="text-k-blue">Han</span>bok <span className="text-k-red">Match</span>
         </h1>
-        <p className="text-stone-500 font-serif italic text-lg md:text-xl">Choose your challenge</p>
+        <p className="text-stone-500 font-serif italic text-lg md:text-xl">Clear all {STAGES.length} stages</p>
       </div>
 
       {/* Main Interaction Container - Vertical Stack */}
@@ -42,34 +42,15 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
             />
           </div>
 
-          {/* Difficulty Buttons */}
-          <div className="flex gap-3 w-full">
-            <button 
-                onClick={() => handleStart('easy')}
-                className="flex-1 group relative bg-k-yellow border-b-4 border-yellow-600 rounded-2xl active:border-b-0 active:translate-y-1 transition-all py-4 md:py-5 hover:brightness-105"
-            >
-                <div className="flex items-center justify-center gap-3 md:gap-4">
-                    <span className="text-3xl md:text-4xl filter drop-shadow-sm">🐤</span>
-                    <div className="flex flex-col items-start">
-                        <span className="text-lg md:text-xl font-black text-k-navy font-sans uppercase leading-none">Easy</span>
-                        <span className="text-[10px] md:text-xs text-k-navy/70 font-bold uppercase tracking-wide leading-none mt-1">12 Cards</span>
-                    </div>
-                </div>
-            </button>
-
-            <button 
-                onClick={() => handleStart('normal')}
-                className="flex-1 group relative bg-k-yellow border-b-4 border-yellow-600 rounded-2xl active:border-b-0 active:translate-y-1 transition-all py-4 md:py-5 hover:brightness-105"
-            >
-                <div className="flex items-center justify-center gap-3 md:gap-4">
-                    <span className="text-3xl md:text-4xl filter drop-shadow-sm">🐯</span>
-                    <div className="flex flex-col items-start">
-                        <span className="text-lg md:text-xl font-black text-k-navy font-sans uppercase leading-none">Normal</span>
-                        <span className="text-[10px] md:text-xs text-k-navy/70 font-bold uppercase tracking-wide leading-none mt-1">16 Cards</span>
-                    </div>
-                </div>
-            </button>
-          </div>
+          <button
+            onClick={handleStart}
+            className="w-full bg-k-yellow border-b-4 border-yellow-600 rounded-2xl active:border-b-0 active:translate-y-1 transition-all py-4 md:py-5 hover:brightness-105"
+          >
+            <span className="block text-xl md:text-2xl font-black text-k-navy font-sans uppercase leading-none">Start</span>
+            <span className="block text-[11px] md:text-xs text-k-navy/70 font-sans font-bold leading-none mt-1.5">
+              {STAGES.map(stage => stage.pairs * 2).join(' → ')} cards
+            </span>
+          </button>
 
           {/* Leaderboard Button */}
           <div className="w-full mt-2">

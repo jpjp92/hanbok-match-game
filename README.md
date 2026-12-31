@@ -13,11 +13,12 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 
 ## ✨ Key Features
 
-- **🐾 10s Card Preview**: A memorization phase at the start of every game to test your brain! Skip it when you are ready.
-- **🏆 Global Leaderboard**: Save your scores securely to Supabase and compete with others.
+- **🪜 5 Stages**: Match 3, 4, 6, 8, then 10 pairs. Turns and time add up across all stages.
+- **🐾 Card Preview**: A memorization phase at the start of every stage (3 to 10 seconds). Skip it when you are ready.
+- **🏆 Global Leaderboard**: Save your scores securely to Supabase and compete with others. Only runs that clear all stages are saved.
 - **⚡ Snappy Gameplay**: Optimized card flip speeds (300ms) and mismatch handling for a fluid experience.
 - **🎨 Traditional Palette**: Beautiful curated design using Korean-inspired colors (`k-red`, `k-blue`, `k-navy`).
-- **📏 Adaptive Layout**: Smart responsive grid that fits Normal (16 cards) and Easy (12 cards) modes neatly on any screen without vertical scrolling on desktop.
+- **📏 Adaptive Layout**: The card frame keeps the same size and position in every stage and fits any screen without scrolling.
 - **🔒 Secure Architecture**: Uses Vercel Serverless Functions as a proxy to keep database credentials safe.
 
 ---
@@ -47,10 +48,16 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
    Create a `.env.local` file:
    ```env
    SUPABASE_URL=your_supabase_project_url
-   SUPABASE_ANON_KEY=your_supabase_anon_role_key
+   SUPABASE_ANON_KEY=your_supabase_service_role_key  # 서버 전용. 이름과 달리 service_role 키를 넣는다
    ```
 
-4. **Launch with API Proxy**
+4. **Database Setup**
+   1. Run `supabase/create_hanbok_match.sql` in the Supabase SQL Editor.
+   2. Add `hanbok_match` to **Exposed schemas** in the Supabase API settings.
+
+   `supabase/create_hanbok_scores.sql` is the old Easy/Normal table. The game no longer uses it.
+
+5. **Launch with API Proxy**
    To test the leaderboard and score saving locally, use:
    ```bash
    npm run dev:vercel
@@ -90,7 +97,7 @@ Hanbok Match is a beautiful, Korean-culture-inspired card matching game. Test yo
 | Color | Hex | Role |
 | :--- | :--- | :--- |
 | **K-Red** | `#D14D4D` | Primary Accent / Hearts |
-| **K-Blue** | `#4A6FA5` | Secondary / Easy Mode |
+| **K-Blue** | `#4A6FA5` | Secondary / Odd Stages |
 | **K-Navy** | `#1B2A41` | Branding / Heavy Text |
 | **K-Bg** | `#F8F5F2` | Traditional Paper Background |
 

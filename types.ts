@@ -1,5 +1,3 @@
-export type Difficulty = 'easy' | 'normal';
-
 export interface CardType {
   id: number;
   imageId: number;
@@ -8,8 +6,11 @@ export interface CardType {
 }
 
 export interface ModalProps {
+  stage: number; // 1부터 시작
+  nextCardCount: number | null; // 마지막 단계면 null
   turns: number;
   time: number;
+  onNextStage: () => void;
   onRestart: () => void;
   onToMenu: () => void;
   onShowLeaderboard: () => void;
@@ -20,7 +21,7 @@ export interface CardProps {
   handleChoice: (card: CardType) => void;
   flipped: boolean;
   disabled: boolean;
-  difficulty: Difficulty;
+  backColor: 'blue' | 'red';
   mismatched: boolean;
 }
 
@@ -33,14 +34,13 @@ export interface ConfirmDialogProps {
 }
 
 export interface StartScreenProps {
-  onStart: (difficulty: Difficulty, name: string) => void;
+  onStart: (name: string) => void;
   onShowLeaderboard: () => void;
 }
 
 export interface LeaderboardEntry {
   id: string;
   name: string;
-  difficulty: Difficulty;
   turns: number;
   time: number;
   timestamp: number;
@@ -50,5 +50,4 @@ export interface LeaderboardProps {
   entries: LeaderboardEntry[];
   isOpen: boolean;
   onClose: () => void;
-  initialTab?: Difficulty;
 }
