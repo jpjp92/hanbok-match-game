@@ -258,7 +258,8 @@ animation: {
 
 ### 3단계 — 현지화 & 마무리 (P2)
 - [ ] UI 문구 한국어화 여부 결정
-- [ ] `lang="ko"`, description/theme-color/OG/favicon
+- [x] description/theme-color/OG/favicon
+- [ ] `lang="ko"` (화면 문구를 한국어로 바꿀 때 함께)
 - [ ] 동작 줄이기 설정 대응 (`pop`·`shake`만 적용됨. 뒤집기와 창 등장은 남음)
 - [ ] 라벨 대비·크기 상향 (`text-stone-400`, `text-[10px]`)
 - [x] 닉네임 필수 입력 · 최대 12자 · Enter 시작 · 기억 (+ API 길이 검증)
