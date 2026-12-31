@@ -16,9 +16,9 @@ const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, back
   const resultAnimation = card.matched ? 'motion-safe:animate-pop' : mismatched ? 'motion-safe:animate-shake' : '';
 
   return (
-    // 크기는 카드 판의 칸(.card-board)이 정한다
+    // 폭은 카드 판의 칸, 비율은 단계(--card-ratio)가 정한다
     <div
-      className={`relative group w-full h-full perspective-1000 cursor-pointer ${resultAnimation}`}
+      className={`relative group w-full [aspect-ratio:var(--card-ratio)] perspective-1000 cursor-pointer ${resultAnimation}`}
       onClick={handleClick}
     >
       <div
@@ -67,7 +67,7 @@ const Card: React.FC<CardProps> = ({ card, handleChoice, flipped, disabled, back
               }}
             />
             {/* Inner frame overlay */}
-            <div className="absolute inset-0 border-[4px] md:border-[6px] border-rose-100/50 pointer-events-none rounded-lg md:rounded-2xl"></div>
+            <div className="absolute inset-0 border-2 md:border-[3px] border-rose-100/50 pointer-events-none rounded-lg md:rounded-2xl"></div>
           </div>
         </div>
       </div>

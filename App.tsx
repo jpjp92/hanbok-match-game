@@ -339,7 +339,11 @@ const App: React.FC = () => {
             </div>
 
             <div
-              style={{ '--columns': stage.columns } as React.CSSProperties}
+              style={{
+                '--columns': stage.columns,
+                // 그림이 정사각형이라 더 길게 늘리면 좌우가 잘려 얼굴이 꽉 차 보인다
+                '--card-ratio': cards.length / stage.columns > stage.columns - 1 ? '1' : '5 / 6',
+              } as React.CSSProperties}
               className="card-board flex-shrink-0 mx-auto short:mx-0 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft"
             >
               {/* 3×3에서 카드가 놓이지 않는 가운데 칸 */}
