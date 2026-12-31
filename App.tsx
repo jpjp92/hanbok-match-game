@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Card from './components/Card';
+import Norigae from './components/Norigae';
 import Modal from './components/Modal';
 import StartScreen from './components/StartScreen';
 import Leaderboard from './components/Leaderboard';
@@ -341,6 +342,12 @@ const App: React.FC = () => {
               style={{ '--columns': stage.columns } as React.CSSProperties}
               className="card-board flex-shrink-0 mx-auto short:mx-0 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-soft"
             >
+              {/* 3×3에서 카드가 놓이지 않는 가운데 칸 */}
+              {cards.length === 8 && (
+                <div aria-hidden="true" className="col-start-2 row-start-2 flex items-center justify-center opacity-50">
+                  <Norigae />
+                </div>
+              )}
               {cards.map(card => (
                 <Card
                   key={card.id}
