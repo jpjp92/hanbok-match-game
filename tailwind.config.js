@@ -13,6 +13,7 @@ export default {
       },
       colors: {
         'k-red': '#D14D4D',
+        'k-red-dark': '#B63A3A', // 작은 글자용
         'k-blue': '#4A6FA5',
         'k-yellow': '#E6B33D',
         'k-navy': '#1B2A41',

@@ -1,6 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { StartScreenProps } from '../types';
 import { STAGES } from '../stages';
+import FlowerEmblem from './FlowerEmblem';
+
+// 시작 화면 카드 장식에 쓰는 그림: 토끼, 호랑이, 펭귄 (공유 이미지와 같음)
+const HERO_IMAGES = ['/images/10.jpg', '/images/15.jpg', '/images/7.jpg'];
 
 const NICKNAME_KEY = 'hanbok-nickname';
 
@@ -43,27 +47,29 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
       
       {/* Logo / Title Section */}
       <div className="text-center mb-8 md:mb-12 relative shrink-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-k-red/10 rounded-full blur-3xl -z-10"></div>
         <div className="inline-block mb-3 md:mb-4">
-            <span className="text-k-red text-xs md:text-base tracking-[0.4em] font-sans font-bold uppercase border-b-2 border-k-red pb-1">Memory Game</span>
+            <span className="text-k-red-dark text-xs md:text-base tracking-[0.4em] font-sans font-bold uppercase border-b-2 border-k-red pb-1">Memory Game</span>
         </div>
         <h1 className="text-5xl sm:text-6xl md:text-8xl font-black text-k-navy mb-3 md:mb-6 tracking-tight drop-shadow-sm leading-tight">
             <span className="text-k-blue">Han</span>bok <span className="text-k-red">Match</span>
         </h1>
-        <p className="text-stone-500 font-serif italic text-lg md:text-xl">Clear all {STAGES.length} stages</p>
-        {/* 단계 수만큼 펼친 카드 장식. 색은 게임의 단계별 카드 뒷면과 같다. 높이가 낮은 화면에서는 숨김 */}
-        <div aria-hidden="true" className="flex justify-center mt-4 md:mt-5 pb-1 [@media(max-height:560px)]:hidden">
+        <p className="text-stone-600 font-sans text-sm md:text-lg">Flip the cards, find the pairs, clear {STAGES.length} stages!</p>
+        {/* 단계 수만큼 펼친 카드 장식. 그림과 뒷면이 번갈아 나온다. 높이가 낮은 화면에서는 숨김 */}
+        <div aria-hidden="true" className="flex justify-center mt-4 md:mt-5 pb-2 [@media(max-height:560px)]:hidden">
           {STAGES.map((_, index) => {
             const offset = index - (STAGES.length - 1) / 2;
+            const image = index % 2 === 0 ? HERO_IMAGES[index / 2] : undefined;
             return (
               <span
                 key={index}
-                style={{ transform: `translateY(${offset * offset * 2}px) rotate(${offset * 8}deg)` }}
-                className={`w-9 h-12 md:w-11 md:h-14 -mx-1 flex items-center justify-center rounded-md md:rounded-lg border-2 border-white shadow-soft ${index % 2 === 0 ? 'bg-k-blue' : 'bg-k-red'}`}
+                style={{ transform: `translateY(${offset * offset * 3}px) rotate(${offset * 7}deg)` }}
+                className={`w-14 h-[4.25rem] md:w-20 md:h-24 -mx-0.5 md:-mx-1 flex items-center justify-center overflow-hidden rounded-xl md:rounded-2xl border-2 md:border-[3px] border-white shadow-soft ${index === 1 ? 'bg-k-blue' : 'bg-k-red'} ${offset === 0 ? 'relative z-10' : ''}`}
               >
-                <span className="w-4 h-4 md:w-5 md:h-5 flex items-center justify-center rounded-full bg-white border-2 border-k-yellow">
-                  <span className="w-1 h-1 rounded-full bg-k-red"></span>
-                </span>
+                {image ? (
+                  <img src={image} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <FlowerEmblem className="w-7 h-7 md:w-10 md:h-10" />
+                )}
               </span>
             );
           })}
@@ -75,7 +81,7 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
           
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 md:gap-6">
             <div className="w-full">
-              <label htmlFor="nickname" className="block text-center text-[10px] md:text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">
+              <label htmlFor="nickname" className="block text-center text-xs font-sans font-bold text-stone-600 uppercase tracking-wider mb-2">
                 Nickname
               </label>
               <input
@@ -93,12 +99,12 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
                 aria-required="true"
                 aria-invalid={showError}
                 aria-describedby={showError ? 'nickname-error' : undefined}
-                className={`w-full bg-white/80 md:bg-white/50 border-2 focus:bg-white rounded-2xl px-5 py-4 text-k-navy font-bold placeholder-stone-300 outline-none transition-all shadow-sm focus:shadow-md text-center text-lg md:text-xl ${showError ? 'border-k-red' : 'border-stone-200 focus:border-k-blue'}`}
+                className={`w-full bg-white/80 md:bg-white/50 border-2 focus:bg-white rounded-2xl px-5 py-4 text-k-navy font-bold placeholder:font-normal placeholder:text-stone-500 outline-none transition-all shadow-sm focus:shadow-md text-center text-lg md:text-xl ${showError ? 'border-k-red' : 'border-stone-200 focus:border-k-blue'}`}
               />
               {/* 안내가 나타나도 아래 버튼이 밀리지 않게 입력칸과 버튼 사이 간격에 겹쳐 표시 */}
               <div className="relative">
                 {showError && (
-                  <p id="nickname-error" role="alert" className="absolute inset-x-0 top-0.5 text-center text-xs leading-4 font-sans font-bold text-k-red">
+                  <p id="nickname-error" role="alert" className="absolute inset-x-0 top-0.5 text-center text-xs leading-4 font-sans font-bold text-k-red-dark">
                     Please enter a nickname
                   </p>
                 )}
@@ -117,7 +123,7 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onShowLeaderboard })
           <div className="w-full mt-2">
               <button 
                 onClick={onShowLeaderboard}
-                className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-k-navy text-white rounded-xl font-bold shadow-soft hover:shadow-lg hover:bg-slate-800 active:scale-95 transition-all text-sm md:text-base group"
+                className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-k-navy text-white rounded-2xl font-sans font-bold shadow-soft hover:shadow-lg hover:bg-slate-800 active:scale-95 transition-all text-sm md:text-base group"
               >
                 <span className="group-hover:scale-110 transition-transform duration-300">🏆</span>
                 <span>View Hall of Fame</span>
