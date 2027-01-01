@@ -1,9 +1,12 @@
 import React from 'react';
 import { CardProps } from '../types';
 import Norigae from './Norigae';
-import { imageName } from '../constants';
+import { HANBOK_IMAGES } from '../constants';
+import { useText } from '../lib/i18n';
 
 const Card: React.FC<CardProps> = ({ card, position, tabbable, onFocus, handleChoice, flipped, disabled, backColor, mismatched }) => {
+  const text = useText();
+
   const handleClick = () => {
     if (!disabled && !flipped) {
       handleChoice(card);
@@ -17,7 +20,7 @@ const Card: React.FC<CardProps> = ({ card, position, tabbable, onFocus, handleCh
   };
 
   // 뒤집지 않은 카드의 그림은 알려주지 않는다
-  const label = `Card ${position}, ${flipped ? imageName(card.src) : 'face down'}${card.matched ? ', matched' : ''}`;
+  const label = text.card(position, flipped ? text.imageNames[HANBOK_IMAGES.indexOf(card.src)] : null, card.matched);
 
   // Determine card back color based on stage (Cheong-Hong: Blue-Red traditional concept)
   const backColorClass = backColor === 'blue' ? 'bg-[#4A6FA5]' : 'bg-[#d65050]';

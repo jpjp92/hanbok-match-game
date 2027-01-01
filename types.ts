@@ -1,3 +1,5 @@
+import type { Language } from './lib/i18n';
+
 export interface CardType {
   id: number;
   imageId: number;
@@ -44,6 +46,8 @@ export interface ConfirmDialogProps {
 }
 
 export interface StartScreenProps {
+  language: Language;
+  onLanguageChange: (language: Language) => void;
   onStart: (name: string) => void;
   onShowLeaderboard: () => void;
 }

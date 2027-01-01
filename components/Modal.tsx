@@ -1,12 +1,14 @@
 import React from 'react';
 import { ModalProps } from '../types';
 import SaveNotice from './SaveNotice';
+import { useText } from '../lib/i18n';
 import { useDialog } from '../lib/useDialog';
 
 const PRIMARY = 'w-full px-4 py-3.5 bg-k-yellow hover:brightness-105 text-k-navy text-lg leading-tight font-sans font-black rounded-2xl transition';
 
 const Modal: React.FC<ModalProps> = ({ stage, stageCount, turns, time, saveStatus, onRetrySave, onNextStage, onRestart, onToMenu, onShowLeaderboard }) => {
   const isFinal = stage === stageCount;
+  const text = useText();
   const dialogRef = useDialog();
 
   return (
@@ -22,7 +24,7 @@ const Modal: React.FC<ModalProps> = ({ stage, stageCount, turns, time, saveStatu
         className="relative outline-none bg-white rounded-3xl shadow-2xl p-6 pt-8 max-w-xs w-full text-center max-h-full overflow-y-auto animate-fadeInUp"
       >
         <h2 id="result-title" className="text-3xl leading-tight font-black text-k-navy">
-          {isFinal ? 'All Clear!' : `Stage ${stage} Clear!`}
+          {isFinal ? text.allClear : text.stageClear(stage)}
         </h2>
 
         {!isFinal ? (
@@ -34,28 +36,28 @@ const Modal: React.FC<ModalProps> = ({ stage, stageCount, turns, time, saveStatu
               ))}
             </div>
             <button autoFocus onClick={onNextStage} className={PRIMARY}>
-              Next Stage
+              {text.nextStage}
             </button>
           </>
         ) : (
           <>
-            <p className="mt-2 mb-3 text-xl font-sans font-black text-k-blue">{turns} turns · {time}s</p>
+            <p className="mt-2 mb-3 text-xl font-sans font-black text-k-blue">{text.result(turns, time)}</p>
             <SaveNotice status={saveStatus} onRetry={onRetrySave} />
             <div className="flex flex-col gap-3">
               <button onClick={onRestart} className={PRIMARY}>
-                Play Again
+                {text.playAgain}
               </button>
               <button
                 onClick={onShowLeaderboard}
                 className="w-full px-4 py-3.5 bg-k-navy hover:bg-k-blue text-white leading-tight font-sans font-bold rounded-2xl transition-colors"
               >
-                Hall of Fame
+                {text.leaderboard}
               </button>
               <button
                 onClick={onToMenu}
                 className="w-full px-4 py-3.5 hover:bg-stone-100 text-stone-600 leading-tight font-sans font-bold rounded-2xl border border-stone-300 transition-colors"
               >
-                Main Menu
+                {text.mainMenu}
               </button>
             </div>
           </>
