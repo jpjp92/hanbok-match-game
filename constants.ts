@@ -19,12 +19,3 @@ export const HANBOK_IMAGES = [
   "/images/14.jpg",
   "/images/15.jpg"
 ];
-
-// 화면 읽기 프로그램에 알려줄 이름. HANBOK_IMAGES와 같은 순서
-const IMAGE_NAMES = [
-  'Red panda', 'Husky', 'Fox', 'Hedgehog', 'Otter',
-  'Cat', 'Penguin', 'Monkey', 'Lamb', 'Rabbit',
-  'Cow', 'Leopard', 'Dog', 'Pig', 'Tiger',
-];
-
-export const imageName = (src: string) => IMAGE_NAMES[HANBOK_IMAGES.indexOf(src)] ?? 'Unknown';

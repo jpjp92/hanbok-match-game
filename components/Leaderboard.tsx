@@ -1,11 +1,13 @@
 import React from 'react';
 import { LeaderboardProps } from '../types';
+import { useText } from '../lib/i18n';
 import { useDialog } from '../lib/useDialog';
 
 // 제목 줄과 기록 줄의 칸 너비. 글자를 확대해도 제목끼리 겹치지 않는 너비
 const COLUMNS = 'grid-cols-[2.5rem_minmax(0,1fr)_4rem_4rem]';
 
 const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onClose }) => {
+    const text = useText();
     const dialogRef = useDialog(onClose);
 
     // Sort priority: 1. Fewest Turns (asc), 2. Fastest Time (asc), 3. Most Recent (desc)
@@ -48,11 +50,11 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onC
                 <div className="px-4 pt-3 pb-1 md:p-6 md:pb-2 flex items-center justify-between flex-shrink-0">
                     <div className="flex items-center gap-2 md:gap-3">
                         <span aria-hidden="true" className="text-2xl md:text-3xl">🏆</span>
-                        <h2 id="leaderboard-title" className="text-xl md:text-3xl font-black text-k-navy font-serif">HALL OF FAME</h2>
+                        <h2 id="leaderboard-title" className="text-xl md:text-3xl font-black text-k-navy font-serif uppercase">{text.leaderboard}</h2>
                     </div>
                     <button
                         onClick={onClose}
-                        aria-label="Close"
+                        aria-label={text.close}
                         className="p-2 text-stone-600 hover:text-k-red transition-colors"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -62,15 +64,15 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onC
                 </div>
 
                 <p className="px-4 md:px-6 pb-2 md:pb-4 text-xs md:text-sm font-sans text-stone-600 flex-shrink-0">
-                    Total turns and time for all stages
+                    {text.leaderboardNote}
                 </p>
 
                 {/* List Header */}
                 <div aria-hidden="true" className={`px-6 md:px-8 py-2 grid ${COLUMNS} text-xs font-sans font-bold text-stone-600 border-b border-stone-100 flex-shrink-0`}>
                     <div></div>
-                    <div className="pl-2">Player</div>
-                    <div className="text-center">Turns</div>
-                    <div className="text-right">Time</div>
+                    <div className="pl-2">{text.player}</div>
+                    <div className="text-center">{text.turns}</div>
+                    <div className="text-right">{text.time}</div>
                 </div>
 
                 {/* Scrollable List */}
@@ -79,28 +81,28 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onC
                 >
                     {status === 'error' && (
                         <div role="alert" className="my-2 p-3 rounded-xl border border-k-red/30 bg-k-red/10 text-center font-sans">
-                            <p className="text-sm font-bold text-k-red-dark">Couldn't load the latest records</p>
+                            <p className="text-sm font-bold text-k-red-dark">{text.recordsFailed}</p>
                             <p className="mt-1 text-xs text-stone-600">
                                 {sortedEntries.length > 0
-                                    ? 'Showing the last records seen on this device.'
-                                    : 'Check your connection and try again.'}
+                                    ? text.showingCached
+                                    : text.checkConnection}
                             </p>
                             <button
                                 onClick={onRetry}
                                 className="mt-2 px-4 py-2 text-sm bg-white hover:bg-stone-50 text-k-red-dark font-bold rounded-lg border border-k-red/30 transition-colors"
                             >
-                                Try Again
+                                {text.tryAgain}
                             </button>
                         </div>
                     )}
                     {sortedEntries.length === 0 && status === 'loading' ? (
                         <p role="status" className="flex items-center justify-center h-32 md:h-40 text-sm text-stone-600">
-                            Loading records...
+                            {text.loadingRecords}
                         </p>
                     ) : sortedEntries.length === 0 && status === 'error' ? null : sortedEntries.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-32 md:h-40 text-stone-600">
                             <span className="text-3xl md:text-4xl mb-2 opacity-50">📉</span>
-                            <p className="text-sm">No records yet.</p>
+                            <p className="text-sm">{text.noRecords}</p>
                         </div>
                     ) : (
                         <div role="list" className="space-y-1">
@@ -117,10 +119,10 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onC
                                         {entry.name}
                                     </div>
                                     <div className="text-center font-black text-k-blue text-base md:text-lg">
-                                        {entry.turns}<span className="sr-only"> turns</span>
+                                        {entry.turns}<span className="sr-only"> {text.turns}</span>
                                     </div>
-                                    <div className="text-right text-stone-600 font-mono text-xs md:text-sm">
-                                        {entry.time}s
+                                    <div className="text-right text-stone-600 font-sans tabular-nums text-xs md:text-sm">
+                                        {text.seconds(entry.time)}
                                     </div>
                                 </div>
                             ))}
@@ -134,7 +136,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onC
                         onClick={onClose}
                         className="w-full py-2.5 md:py-4 bg-k-blue hover:bg-k-navy text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 uppercase tracking-wide text-sm"
                     >
-                        Back to Game
+                        {text.close}
                     </button>
                 </div>
             </div>

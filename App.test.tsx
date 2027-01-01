@@ -3,6 +3,8 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { HANBOK_IMAGES } from './constants';
+import { TEXT } from './lib/i18n';
 import { STAGES } from './stages';
 
 vi.mock('./lib/preloadImages', () => ({ preloadImages: () => Promise.resolve() }));
@@ -68,6 +70,7 @@ const openMismatch = () => {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal('fetch', vi.fn(async () => new Response('[]')));
+  localStorage.setItem('hanbok-lang', 'en'); // 문구를 찾는 기준. 한국어는 '언어'에서 따로 확인
   render(<App />);
 });
 
@@ -126,7 +129,7 @@ describe('진행 중 재시작·나가기 확인', () => {
     fireEvent.click(screen.getByTitle('Restart'));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     await advance(0);
-    expect(screen.getByText('Skip')).toBeTruthy();
+    screen.getByRole('button', { name: 'Skip' }); // 숨어 있으면 찾지 못한다
   });
 
   it('취소하면 진행 상황이 유지되고, 확인 창이 떠 있는 동안 시간이 멈춘다', async () => {
@@ -322,6 +325,7 @@ describe('순위표 안내', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     await advance(0);
     localStorage.clear();
+    localStorage.setItem('hanbok-lang', 'en');
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -407,4 +411,42 @@ describe('키보드와 화면 읽기 프로그램', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(button);
   });
+});
+
+describe('언어', () => {
+  const open = () => {
+    cleanup();
+    render(<App />);
+  };
+
+  it('처음에는 한국어로 시작하고 게임 화면까지 한국어로 나온다', async () => {
+    localStorage.clear();
+    open();
+    expect(document.documentElement.lang).toBe('ko');
+    expect(screen.getByRole('button', { name: '한국어' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.change(screen.getByLabelText('닉네임'), { target: { value: '한복이' } });
+    fireEvent.click(screen.getByText('시작'));
+    await advance(0);
+    expect(screen.getByRole('status').textContent).toBe('카드를 기억하세요');
+    fireEvent.click(screen.getByText('건너뛰기'));
+    screen.getByText('1/5단계');
+    await clearStage();
+    screen.getByText('1단계 완료!');
+    screen.getByText('다음 단계');
+  });
+
+  it('고른 언어로 바로 바뀌고 입력한 닉네임과 선택을 유지한다', () => {
+    localStorage.clear();
+    open();
+    fireEvent.change(screen.getByLabelText('닉네임'), { target: { value: '달님' } });
+    fireEvent.click(screen.getByText('English'));
+    expect(nicknameInput().value).toBe('달님');
+    expect(document.documentElement.lang).toBe('en');
+    open();
+    screen.getByText('Start');
+  });
+});
+
+it.each(Object.entries(TEXT))('%s: 모든 카드 그림에 이름이 있다', (_, text) => {
+  expect(new Set(text.imageNames).size).toBe(HANBOK_IMAGES.length);
 });

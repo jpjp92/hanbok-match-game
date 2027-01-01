@@ -8,8 +8,9 @@ import ConfirmDialog from './components/ConfirmDialog';
 import Logo from './components/Logo';
 import EnvBadge from './components/EnvBadge';
 import { CardType, LeaderboardEntry, LoadStatus, SaveStatus } from './types';
-import { HANBOK_IMAGES, imageName } from './constants';
+import { HANBOK_IMAGES } from './constants';
 import { STAGES } from './stages';
+import { Language, loadLanguage, saveLanguage, TEXT, TextContext } from './lib/i18n';
 import { preloadImages } from './lib/preloadImages';
 import { createPlayId, fetchScores, postScore } from './lib/scores';
 
@@ -81,6 +82,20 @@ const App: React.FC = () => {
   const saveIdRef = useRef<number>(0); // 새 게임을 시작한 뒤 도착한 이전 결과 무시
 
   const playIdRef = useRef<string>('');
+
+  const [language, setLanguage] = useState<Language>(loadLanguage);
+  const text = TEXT[language];
+  const imageName = (src: string) => text.imageNames[HANBOK_IMAGES.indexOf(src)];
+
+  // 화면 읽기 프로그램과 브라우저 번역이 화면의 언어를 알 수 있게 한다
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const changeLanguage = (next: Language) => {
+    setLanguage(next);
+    saveLanguage(next);
+  };
 
   const loadLeaderboard = async () => {
     const loadId = ++leaderboardLoadIdRef.current;
@@ -192,9 +207,9 @@ const App: React.FC = () => {
     choiceOne ? setChoiceTwo(card) : setChoiceOne(card);
 
     const name = imageName(card.src);
-    if (!choiceOne) setAnnouncement(`Card ${cards.indexOf(card) + 1}, ${name}`);
-    else if (choiceOne.src !== card.src) setAnnouncement(`${name}. No match with ${imageName(choiceOne.src)}`);
-    else setAnnouncement(`${name} pair found. ${totalPairs - matchedPairs - 1} pairs left`);
+    if (!choiceOne) setAnnouncement(text.cardOpened(cards.indexOf(card) + 1, name));
+    else if (choiceOne.src !== card.src) setAnnouncement(text.noMatch(name, imageName(choiceOne.src)));
+    else setAnnouncement(text.pairFound(name, totalPairs - matchedPairs - 1));
   };
 
   const focusCard = (index: number) =>
@@ -217,9 +232,10 @@ const App: React.FC = () => {
     focusCard(cells[next]!);
   };
 
-  // 누른 버튼이 사라져 포커스를 잃었을 때만 다음에 쓸 곳으로 옮긴다
+  // 누른 버튼이 사라지거나 숨어 포커스를 잃었을 때만 다음에 쓸 곳으로 옮긴다
   useEffect(() => {
-    if (gameState !== 'playing' || isLoadingImages || document.activeElement !== document.body) return;
+    if (gameState !== 'playing' || isLoadingImages) return;
+    if (document.activeElement !== document.body && document.activeElement !== skipRef.current) return;
     if (isPreviewing) skipRef.current?.focus({ preventScroll: true });
     else focusCard(focusedCard);
   }, [gameState, isLoadingImages, isPreviewing]);
@@ -298,7 +314,8 @@ const App: React.FC = () => {
   const matchedPairs = cards.filter(card => card.matched).length / 2;
 
   return (
-    // Used h-dvh for better mobile browser support (address bar handling)
+    <TextContext.Provider value={text}>
+    {/* Used h-dvh for better mobile browser support (address bar handling) */}
     <div className="h-dvh flex flex-col items-center py-1 px-3 md:px-8 font-serif text-k-text overflow-hidden relative bg-gradient-to-br from-[#F8F5F2] to-[#eeeae6]">
 
       {/* Background Decorative elements - Positioned for wider layout */}
@@ -307,6 +324,8 @@ const App: React.FC = () => {
       {gameState === 'menu' ? (
         <div className="flex-1 flex w-full h-full overflow-y-auto">
           <StartScreen
+            language={language}
+            onLanguageChange={changeLanguage}
             onStart={startGame}
             onShowLeaderboard={openLeaderboard}
           />
@@ -316,37 +335,37 @@ const App: React.FC = () => {
         <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 z-10 flex overflow-y-auto">
           <div className="game-area select-none m-auto py-1 flex flex-col short:flex-row short:items-center gap-2 md:gap-3">
             <div className="w-full short:flex-1 short:min-w-0 flex flex-col gap-2 md:gap-3">
-              <header className="flex flex-col md:flex-row short:flex-col md:items-center short:items-stretch justify-between gap-1 md:gap-4 short:gap-1 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-sm p-2 md:p-3 short:p-2">
+              <header className="flex flex-col md:flex-row short:flex-col md:items-center short:items-stretch justify-between gap-1 md:gap-3 short:gap-1 bg-white/60 border border-stone-200/70 rounded-2xl md:rounded-3xl shadow-sm p-2 md:p-2.5 short:p-2">
                 <div className="flex items-center justify-between md:justify-start short:justify-between gap-2 min-w-0">
                   <button
                     onClick={() => requestAction('menu')}
                     className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-stone-600 hover:text-k-navy hover:bg-white active:bg-stone-200 transition-colors"
-                    title="Back to Menu"
+                    title={text.backToMenu}
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                   </button>
                   <div className="min-w-0 text-center md:text-left short:text-center md:order-last short:order-none">
                     <h1 className="text-k-navy">
-                      <Logo className="h-[1.125rem] md:h-[1.375rem] short:h-[1.125rem] mx-auto md:mx-0 short:mx-auto" />
+                      <Logo className="h-[1.125rem] md:h-5 short:h-[1.125rem] mx-auto md:mx-0 short:mx-auto" />
                     </h1>
                     <p className="text-[11px] md:text-xs font-sans text-stone-600 font-bold uppercase tracking-wide mt-0.5 truncate">
-                      <span className="text-k-red-dark">Stage {stageIndex + 1}/{STAGES.length}</span> • {playerName}
+                      <span className="text-k-red-dark">{text.stageProgress(stageIndex + 1, STAGES.length)}</span> • {playerName}
                     </p>
                   </div>
                   <button
                     onClick={() => requestAction('restart')}
                     className="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-k-navy hover:bg-white active:bg-stone-200 transition-colors"
-                    title="Restart"
+                    title={text.restart}
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
                   </button>
                 </div>
 
-                <dl className="grid grid-cols-3 md:w-64 short:w-auto flex-shrink-0 bg-white/70 rounded-xl py-1.5 divide-x divide-stone-200/70 text-center">
+                <dl className="grid grid-cols-3 flex-shrink-0 md:flex-1 md:min-w-[10.5rem] md:max-w-64 short:flex-none short:max-w-none bg-white/70 rounded-xl py-1.5 divide-x divide-stone-200/70 text-center">
                   {[
-                    { label: 'Turns', value: turns },
-                    { label: 'Pairs', value: `${matchedPairs}/${totalPairs}` },
-                    { label: 'Time', value: `${time}s` },
+                    { label: text.turns, value: turns },
+                    { label: text.pairs, value: `${matchedPairs}/${totalPairs}` },
+                    { label: text.time, value: text.seconds(time) },
                   ].map(stat => (
                     <div key={stat.label}>
                       <dt className="text-stone-600 font-sans text-[11px] uppercase font-bold leading-none">{stat.label}</dt>
@@ -356,41 +375,39 @@ const App: React.FC = () => {
                 </dl>
               </header>
 
-              {/* 안내 띠 — 미리보기가 끝나도 없애지 않아 카드 판이 밀리지 않는다 */}
-              <div className={`min-h-12 flex items-center gap-3 rounded-2xl pl-4 pr-1.5 py-1 border transition-colors ${isPreviewing ? 'bg-k-red-dark border-k-red-dark text-white' : 'bg-white/60 border-stone-200/70 text-k-navy'}`}>
-                <span role="status" className={`${isPreviewing ? 'flex-1' : ''} min-w-0 text-sm leading-tight font-sans font-bold`}>
-                  {isLoadingImages ? 'Loading...' : isPreviewing ? 'Memorize!' : 'Find the pairs!'}
-                </span>
-                {isPreviewing ? (
-                  <>
-                    <span className="flex-shrink-0 leading-none text-xl font-black tabular-nums">{previewCountdown}s</span>
-                    <button
-                      ref={skipRef}
-                      onClick={() => setIsPreviewing(false)}
-                      className="flex-shrink-0 min-h-9 px-4 py-1 bg-white text-k-red-dark text-sm font-sans font-bold rounded-xl active:bg-stone-100 transition-colors"
-                    >
-                      Skip
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {/* Skip 버튼과 같은 높이를 차지해, 미리보기가 끝나도 카드 판이 움직이지 않는다 */}
-                    <span aria-hidden="true" className="invisible w-0 -ml-3 py-1 text-sm font-sans">&nbsp;</span>
-                    <div className="flex-1 min-w-[25%] h-1.5 mr-2.5 bg-stone-200 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-k-blue rounded-full transition-all duration-300"
-                        style={{ width: `${totalPairs ? (matchedPairs / totalPairs) * 100 : 0}%` }}
-                      />
-                    </div>
-                  </>
-                )}
+              {/* 안내 띠 — 두 상태를 같은 칸에 겹쳐 두어, 글자를 확대해도 미리보기가 끝날 때 카드 판이 밀리지 않는다 */}
+              {/* transition-none: 동작 줄이기 설정에서는 표시가 한 박자 늦어 Skip 버튼이 포커스를 받지 못한다 */}
+              <div className={`min-h-12 grid items-center rounded-2xl pl-4 pr-1.5 py-1 border text-sm leading-tight font-sans font-bold transition-colors ${isPreviewing ? 'bg-k-red-dark border-k-red-dark text-white' : 'bg-white/60 border-stone-200/70 text-k-navy'}`}>
+                <p role="status" className="sr-only">
+                  {isLoadingImages ? text.loading : isPreviewing ? text.memorize : text.findPairs}
+                </p>
+                <div style={{ visibility: isPreviewing ? 'visible' : 'hidden' }} className="[grid-area:1/1] transition-none flex items-center gap-2.5">
+                  <span aria-hidden="true" className="flex-1 min-w-0">{text.memorize}</span>
+                  <span className="flex-shrink-0 leading-none text-xl font-serif font-black tabular-nums">{previewCountdown}</span>
+                  <button
+                    ref={skipRef}
+                    onClick={() => setIsPreviewing(false)}
+                    className="flex-shrink-0 min-h-9 px-3.5 py-1 bg-white text-k-red-dark rounded-xl active:bg-stone-100 transition-colors"
+                  >
+                    {text.skip}
+                  </button>
+                </div>
+                <div style={{ visibility: isPreviewing ? 'hidden' : 'visible' }} className="[grid-area:1/1] transition-none flex items-center gap-3">
+                  <span aria-hidden="true" className="min-w-0">{isLoadingImages ? text.loading : text.findPairs}</span>
+                  <div className="flex-1 min-w-[25%] h-1.5 mr-2.5 bg-stone-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-k-blue rounded-full transition-all duration-300"
+                      style={{ width: `${totalPairs ? (matchedPairs / totalPairs) * 100 : 0}%` }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
             <div
               ref={boardRef}
               role="group"
-              aria-label="Cards. Use the arrow keys to move."
+              aria-label={text.board}
               onKeyDown={handleBoardKeyDown}
               style={{
                 '--columns': stage.columns,
@@ -442,9 +459,9 @@ const App: React.FC = () => {
 
       {pendingAction && (
         <ConfirmDialog
-          title={pendingAction === 'restart' ? 'Restart game?' : 'Leave game?'}
-          message={pendingAction === 'restart' ? 'You will start again from Stage 1.' : 'Your current progress will be lost.'}
-          confirmLabel={pendingAction === 'restart' ? 'Restart' : 'Leave'}
+          title={pendingAction === 'restart' ? text.restartTitle : text.leaveTitle}
+          message={pendingAction === 'restart' ? text.restartMessage : text.leaveMessage}
+          confirmLabel={pendingAction === 'restart' ? text.restart : text.leave}
           onConfirm={() => runAction(pendingAction)}
           onCancel={() => setPendingAction(null)}
         />
@@ -461,6 +478,7 @@ const App: React.FC = () => {
 
       <EnvBadge />
     </div>
+    </TextContext.Provider>
   );
 };
 
