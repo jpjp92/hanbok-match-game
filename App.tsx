@@ -5,6 +5,7 @@ import Modal from './components/Modal';
 import StartScreen from './components/StartScreen';
 import Leaderboard from './components/Leaderboard';
 import ConfirmDialog from './components/ConfirmDialog';
+import Logo from './components/Logo';
 import EnvBadge from './components/EnvBadge';
 import { CardType, LeaderboardEntry, LoadStatus, SaveStatus } from './types';
 import { HANBOK_IMAGES, imageName } from './constants';
@@ -325,8 +326,8 @@ const App: React.FC = () => {
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                   </button>
                   <div className="min-w-0 text-center md:text-left short:text-center md:order-last short:order-none">
-                    <h1 className="text-xl md:text-2xl short:text-xl font-black text-k-navy leading-none whitespace-nowrap">
-                      Hanbok Match
+                    <h1 className="text-k-navy">
+                      <Logo className="h-[1.125rem] md:h-[1.375rem] short:h-[1.125rem] mx-auto md:mx-0 short:mx-auto" />
                     </h1>
                     <p className="text-[11px] md:text-xs font-sans text-stone-600 font-bold uppercase tracking-wide mt-0.5 truncate">
                       <span className="text-k-red-dark">Stage {stageIndex + 1}/{STAGES.length}</span> • {playerName}
@@ -356,28 +357,32 @@ const App: React.FC = () => {
               </header>
 
               {/* 안내 띠 — 미리보기가 끝나도 없애지 않아 카드 판이 밀리지 않는다 */}
-              <div className={`h-12 flex items-center gap-3 rounded-2xl pl-4 pr-1.5 border transition-colors ${isPreviewing ? 'bg-k-red-dark border-k-red-dark text-white' : 'bg-white/60 border-stone-200/70 text-k-navy'}`}>
-                <span role="status" className="flex-shrink-0 text-sm font-sans font-bold whitespace-nowrap">
-                  {isLoadingImages ? 'Loading cards...' : isPreviewing ? 'Memorize the cards!' : 'Find the pairs!'}
+              <div className={`min-h-12 flex items-center gap-3 rounded-2xl pl-4 pr-1.5 py-1 border transition-colors ${isPreviewing ? 'bg-k-red-dark border-k-red-dark text-white' : 'bg-white/60 border-stone-200/70 text-k-navy'}`}>
+                <span role="status" className={`${isPreviewing ? 'flex-1' : ''} min-w-0 text-sm leading-tight font-sans font-bold`}>
+                  {isLoadingImages ? 'Loading...' : isPreviewing ? 'Memorize!' : 'Find the pairs!'}
                 </span>
                 {isPreviewing ? (
                   <>
-                    <span className="flex-1 text-right text-xl font-black tabular-nums">{previewCountdown}s</span>
+                    <span className="flex-shrink-0 leading-none text-xl font-black tabular-nums">{previewCountdown}s</span>
                     <button
                       ref={skipRef}
                       onClick={() => setIsPreviewing(false)}
-                      className="flex-shrink-0 h-9 px-4 bg-white text-k-red-dark text-sm font-sans font-bold rounded-xl active:bg-stone-100 transition-colors"
+                      className="flex-shrink-0 min-h-9 px-4 py-1 bg-white text-k-red-dark text-sm font-sans font-bold rounded-xl active:bg-stone-100 transition-colors"
                     >
                       Skip
                     </button>
                   </>
                 ) : (
-                  <div className="flex-1 h-1.5 mr-2.5 bg-stone-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-k-blue rounded-full transition-all duration-300"
-                      style={{ width: `${totalPairs ? (matchedPairs / totalPairs) * 100 : 0}%` }}
-                    />
-                  </div>
+                  <>
+                    {/* Skip 버튼과 같은 높이를 차지해, 미리보기가 끝나도 카드 판이 움직이지 않는다 */}
+                    <span aria-hidden="true" className="invisible w-0 -ml-3 py-1 text-sm font-sans">&nbsp;</span>
+                    <div className="flex-1 min-w-[25%] h-1.5 mr-2.5 bg-stone-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-k-blue rounded-full transition-all duration-300"
+                        style={{ width: `${totalPairs ? (matchedPairs / totalPairs) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -423,7 +428,7 @@ const App: React.FC = () => {
       {showResult && !pendingAction && (
         <Modal
           stage={stageIndex + 1}
-          nextCardCount={isLastStage ? null : STAGES[stageIndex + 1].pairs * 2}
+          stageCount={STAGES.length}
           turns={turns}
           time={time}
           saveStatus={saveStatus}

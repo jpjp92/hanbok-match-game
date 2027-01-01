@@ -12,7 +12,7 @@ export type LoadStatus = 'loading' | 'ready' | 'error';
 
 export interface ModalProps {
   stage: number; // 1부터 시작
-  nextCardCount: number | null; // 마지막 단계면 null
+  stageCount: number;
   turns: number;
   time: number;
   saveStatus: SaveStatus; // 마지막 단계에서만 표시

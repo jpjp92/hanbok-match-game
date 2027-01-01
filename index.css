@@ -141,7 +141,8 @@ body {
 }
 
 .moon h1 {
-    font-size: calc(var(--moon) * 0.185);
+    width: calc(var(--moon) * 0.74);
+    margin: 0 auto;
 }
 
 .moon-cards {
@@ -174,7 +175,7 @@ body {
     }
 
     .moon h1 {
-        font-size: calc(var(--moon) * 0.23);
+        width: calc(var(--moon) * 0.9);
     }
 
     .moon-cards {
