@@ -137,7 +137,8 @@ body {
     height: var(--moon);
     padding-top: calc(var(--moon) * 0.17);
     border-radius: 50%;
-    background: #F3DDA0;
+    background: linear-gradient(160deg, #FFF3CF 8%, #F6D9A0 48%, #F0B9A0);
+    box-shadow: 0 0 80px rgb(246 201 160 / 0.25);
 }
 
 .moon h1 {
@@ -153,6 +154,8 @@ body {
     height: calc(var(--moon) * 0.44);
     aspect-ratio: 5 / 6;
     margin: 0 -2px;
+    /* 투명한 테두리 아래로 배경이 비쳐 테두리만 그라데이션으로 보인다 */
+    background: linear-gradient(145deg, #FFFFFF, #FFE6CF 50%, #F0B9A0) border-box;
 }
 
 @media (min-width: 768px) {

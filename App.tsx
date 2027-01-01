@@ -305,7 +305,7 @@ const App: React.FC = () => {
       <div className="background-tint absolute inset-0 pointer-events-none"></div>
 
       {gameState === 'menu' ? (
-        <div className="flex-1 flex w-full h-full overflow-y-auto">
+        <div className="self-stretch -mx-3 px-3 md:-mx-8 md:px-8 flex-1 min-h-0 flex overflow-y-auto">
           <StartScreen
             onStart={startGame}
             onShowLeaderboard={openLeaderboard}
