@@ -77,7 +77,7 @@ const en = {
 export type Text = typeof en;
 
 const ko: Text = {
-  tagline: '한복 친구들의 짝을 찾아주세요',
+  tagline: '같은 한복 친구를 찾아보세요',
   nickname: '닉네임',
   nicknamePlaceholder: '닉네임 입력',
   nicknameRequired: '닉네임을 입력해 주세요',
