@@ -106,7 +106,7 @@ const ko: Text = {
 
   stageClear: (stage) => `${stage}단계 완료!`,
   nextStage: '다음 단계',
-  allClear: '모두 완료!',
+  allClear: '완료!',
   result: (turns, seconds) => `${turns}턴 · ${seconds}초`,
   playAgain: '다시 하기',
   mainMenu: '메인으로',
