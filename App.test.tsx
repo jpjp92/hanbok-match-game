@@ -314,7 +314,7 @@ describe('점수 저장 안내', () => {
 describe('순위표 안내', () => {
   const row = { id: 1, player_name: '달님', turns: 40, time_taken: 59, created_at: '2026-01-01T00:00:00Z' };
   const open = async () => {
-    fireEvent.click(screen.getByText(/View Hall of Fame/));
+    fireEvent.click(screen.getByText(/^Hall of Fame$/));
     await advance(0);
   };
 
@@ -397,7 +397,7 @@ describe('키보드와 화면 읽기 프로그램', () => {
   });
 
   it('순위표는 Esc로 닫히고 누르던 버튼으로 돌아간다', async () => {
-    const button = screen.getByRole('button', { name: /View Hall of Fame/ });
+    const button = screen.getByRole('button', { name: /^Hall of Fame$/ });
     button.focus();
     fireEvent.click(button);
     await advance(0);
