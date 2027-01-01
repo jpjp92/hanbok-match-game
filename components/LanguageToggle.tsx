@@ -12,7 +12,7 @@ interface LanguageToggleProps {
 }
 
 const LanguageToggle: React.FC<LanguageToggleProps> = ({ language, onChange }) => (
-  <div role="group" aria-label="언어 / Language" className="flex shrink-0 gap-1 p-1 rounded-full bg-[#10172B]/70 border border-white/20">
+  <div role="group" aria-label="언어 / Language" className="grid grid-cols-2 w-max gap-1 p-1 rounded-full bg-[#10172B]/70 border border-white/20">
     {LANGUAGES.map(({ code, label }) => (
       <button
         key={code}
