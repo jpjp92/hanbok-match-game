@@ -126,3 +126,58 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #d1d1d1;
 }
+
+/* 시작 화면의 보름달. 제목과 카드도 달 크기에 비례한다 */
+.moon-scene {
+    --moon: min(39dvh, 84vw, 360px);
+}
+
+.moon {
+    width: var(--moon);
+    height: var(--moon);
+    padding-top: calc(var(--moon) * 0.17);
+    border-radius: 50%;
+    background: #F3DDA0;
+}
+
+.moon h1 {
+    font-size: calc(var(--moon) * 0.185);
+}
+
+.moon-cards {
+    margin-top: calc(var(--moon) * -0.36);
+}
+
+.moon-card {
+    height: calc(var(--moon) * 0.44);
+    aspect-ratio: 5 / 6;
+    margin: 0 -2px;
+}
+
+@media (min-width: 768px) {
+    .moon-scene {
+        --moon: min(52dvh, 480px);
+    }
+}
+
+/* 높이가 낮은 화면에서는 카드를 숨기고 달 가운데에 제목만 둔다 */
+@media (max-height: 560px) {
+    .moon-scene {
+        --moon: min(27dvh, 170px);
+    }
+
+    .moon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 0;
+    }
+
+    .moon h1 {
+        font-size: calc(var(--moon) * 0.23);
+    }
+
+    .moon-cards {
+        display: none;
+    }
+}
