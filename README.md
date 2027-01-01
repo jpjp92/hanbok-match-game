@@ -14,7 +14,7 @@ The records in the leaderboard screenshot are examples.
 
 ## How to Play
 
-1. Enter a nickname and start. It is filled in for you on your next visit.
+1. Choose Korean or English, enter a nickname and start. Both are remembered for your next visit. Korean is the default.
 2. Each stage begins by showing all the cards for a few seconds. Press `Skip` once you have memorized them.
 3. Flip two cards at a time. Match every pair to move on to the next stage.
 4. Clear all 5 stages to save your score to the leaderboard.
@@ -45,9 +45,9 @@ The browser never connects to the database directly. All scores are read and sav
 ```text
 App.tsx            Game flow and state
 stages.ts          Pairs, columns and preview time for each stage
-constants.ts       Card images and their names
+constants.ts       Card images
 components/        UI components
-lib/               Score requests, image preloading, dialog focus
+lib/               Korean and English text, score requests, image preloading, dialog focus
 api/scores.ts      Reads and saves scores (server)
 supabase/          SQL for creating the database
 docs/              Database notes and improvement plans

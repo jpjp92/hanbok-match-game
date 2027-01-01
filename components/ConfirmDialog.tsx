@@ -1,8 +1,10 @@
 import React from 'react';
 import { ConfirmDialogProps } from '../types';
+import { useText } from '../lib/i18n';
 import { useDialog } from '../lib/useDialog';
 
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ title, message, confirmLabel, onConfirm, onCancel }) => {
+  const text = useText();
   const dialogRef = useDialog(onCancel);
 
   return (
@@ -26,7 +28,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ title, message, confirmLa
             onClick={onCancel}
             className="flex-1 py-3 bg-k-navy hover:bg-k-blue text-white font-bold rounded-xl transition-colors"
           >
-            Keep Playing
+            {text.keepPlaying}
           </button>
           <button
             onClick={onConfirm}

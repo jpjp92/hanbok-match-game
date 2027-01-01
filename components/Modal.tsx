@@ -1,86 +1,66 @@
 import React from 'react';
 import { ModalProps } from '../types';
 import SaveNotice from './SaveNotice';
+import { useText } from '../lib/i18n';
 import { useDialog } from '../lib/useDialog';
 
-const Modal: React.FC<ModalProps> = ({ stage, nextCardCount, turns, time, saveStatus, onRetrySave, onNextStage, onRestart, onToMenu, onShowLeaderboard }) => {
-  const isFinal = nextCardCount === null;
+const PRIMARY = 'w-full px-4 py-3.5 bg-k-yellow hover:brightness-105 text-k-navy text-lg leading-tight font-sans font-black rounded-2xl transition';
+
+const Modal: React.FC<ModalProps> = ({ stage, stageCount, turns, time, saveStatus, onRetrySave, onNextStage, onRestart, onToMenu, onShowLeaderboard }) => {
+  const isFinal = stage === stageCount;
+  const text = useText();
   const dialogRef = useDialog();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop with blur */}
       <div className="absolute inset-0 bg-k-navy/60 backdrop-blur-md animate-fadeIn"></div>
-      
-      {/* Modal Content */}
+
       <div
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="result-title"
-        className="relative outline-none bg-white rounded-3xl shadow-2xl p-8 md:p-10 max-w-sm w-full text-center border border-white/50 max-h-full overflow-y-auto animate-fadeInUp"
+        className="relative outline-none bg-white rounded-3xl shadow-2xl p-6 pt-8 max-w-xs w-full text-center max-h-full overflow-y-auto animate-fadeInUp"
       >
-        
-        {/* Decorative corner patterns */}
-        <div className="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-k-red rounded-tl-2xl opacity-20"></div>
-        <div className="absolute bottom-0 right-0 w-16 h-16 border-b-4 border-r-4 border-k-blue rounded-br-2xl opacity-20"></div>
-
-        <div className="mb-4">
-           <div className="w-20 h-20 bg-k-yellow/20 rounded-full flex items-center justify-center mx-auto mb-4 text-k-yellow border-2 border-k-yellow/30 shadow-inner">
-             <span aria-hidden="true" className="text-4xl">🎉</span>
-           </div>
-        </div>
-
-        <h2 id="result-title" className="text-3xl font-serif font-black text-k-navy mb-2">
-          {isFinal ? 'All Stages Clear!' : `Stage ${stage} Clear!`}
+        <h2 id="result-title" className="text-3xl leading-tight font-black text-k-navy">
+          {isFinal ? text.allClear : text.stageClear(stage)}
         </h2>
-        
-        <div className={`flex justify-center gap-6 ${isFinal ? 'mb-5' : 'mb-8'} text-stone-600`}>
-            <div className="flex flex-col">
-                <span className="text-xs uppercase font-bold tracking-wider text-stone-600">Total Turns</span>
-                <strong className="text-k-blue text-2xl font-black">{turns}</strong>
-            </div>
-            <div className="w-px bg-stone-200"></div>
-            <div className="flex flex-col">
-                <span className="text-xs uppercase font-bold tracking-wider text-stone-600">Total Time</span>
-                <strong className="text-k-blue text-2xl font-black">{time}s</strong>
-            </div>
-        </div>
-        
-        {isFinal && <SaveNotice status={saveStatus} onRetry={onRetrySave} />}
 
         {!isFinal ? (
-          <button
-              autoFocus
-              onClick={onNextStage}
-              className="w-full py-3.5 bg-k-navy hover:bg-k-blue text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-          >
-              Next: Stage {stage + 1} ({nextCardCount} cards)
-          </button>
+          <>
+            {/* 진행한 단계. 턴과 시간은 게임 화면 위쪽에 계속 보이므로 여기서는 생략 */}
+            <div aria-hidden="true" className="flex justify-center gap-2 mt-4 mb-6">
+              {Array.from({ length: stageCount }, (_, index) => (
+                <span key={index} className={`h-3 rounded-full ${index < stage ? 'w-7 bg-k-yellow' : 'w-3 bg-stone-200'}`}></span>
+              ))}
+            </div>
+            <button autoFocus onClick={onNextStage} className={PRIMARY}>
+              {text.nextStage}
+            </button>
+          </>
         ) : (
-        <div className="flex flex-col gap-3">
-          <button 
-              onClick={onRestart}
-              className="w-full py-3.5 bg-k-navy hover:bg-k-blue text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-          >
-              Play Again
-          </button>
-          
-          <button 
-              onClick={onShowLeaderboard}
-              className="w-full py-3.5 bg-k-yellow hover:bg-yellow-400 text-k-navy font-bold rounded-xl shadow-md transition-all duration-300"
-          >
-              🏆 Hall of Fame
-          </button>
-
-          <button 
-              onClick={onToMenu}
-              className="w-full py-3.5 bg-transparent hover:bg-stone-100 text-stone-600 font-bold rounded-xl border border-stone-200 transition-all duration-300"
-          >
-              Back to Menu
-          </button>
-        </div>
+          <>
+            <p className="mt-2 mb-3 text-xl font-sans font-black text-k-blue">{text.result(turns, time)}</p>
+            <SaveNotice status={saveStatus} onRetry={onRetrySave} />
+            <div className="flex flex-col gap-3">
+              <button onClick={onRestart} className={PRIMARY}>
+                {text.playAgain}
+              </button>
+              <button
+                onClick={onShowLeaderboard}
+                className="w-full px-4 py-3.5 bg-k-navy hover:bg-k-blue text-white leading-tight font-sans font-bold rounded-2xl transition-colors"
+              >
+                {text.leaderboard}
+              </button>
+              <button
+                onClick={onToMenu}
+                className="w-full px-4 py-3.5 hover:bg-stone-100 text-stone-600 leading-tight font-sans font-bold rounded-2xl border border-stone-300 transition-colors"
+              >
+                {text.mainMenu}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>
