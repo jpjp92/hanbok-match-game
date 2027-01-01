@@ -72,6 +72,7 @@ const en = {
     'Cat', 'Penguin', 'Monkey', 'Lamb', 'Rabbit',
     'Cow', 'Leopard', 'Dog', 'Pig', 'Tiger',
     'Lion', 'Deer', 'Panda', 'Koala', 'Capybara',
+    'Seal', 'Owl', 'Chipmunk', 'Elephant', 'Quokka',
   ],
 };
 
@@ -106,7 +107,7 @@ const ko: Text = {
 
   stageClear: (stage) => `${stage}단계 완료!`,
   nextStage: '다음 단계',
-  allClear: '모두 완료!',
+  allClear: '완료!',
   result: (turns, seconds) => `${turns}턴 · ${seconds}초`,
   playAgain: '다시 하기',
   mainMenu: '메인으로',
@@ -140,6 +141,7 @@ const ko: Text = {
     '고양이', '펭귄', '원숭이', '양', '토끼',
     '소', '표범', '강아지', '돼지', '호랑이',
     '사자', '사슴', '판다', '코알라', '카피바라',
+    '물범', '부엉이', '다람쥐', '코끼리', '쿼카',
   ],
 };
 
