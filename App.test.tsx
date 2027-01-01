@@ -48,7 +48,7 @@ const clearStage = async () => {
 };
 
 const goToNextStage = async () => {
-  fireEvent.click(screen.getByText(/^Next: Stage/));
+  fireEvent.click(screen.getByText('Next Stage'));
   await advance(0);
   fireEvent.click(screen.getByText('Skip'));
 };
@@ -166,7 +166,7 @@ describe('단계별 진행', () => {
         await goToNextStage();
       }
     }
-    screen.getByText('All Stages Clear!');
+    screen.getByText('All Clear!');
     await advance(5000);
     // 미리보기가 끝난 직후부터 단계마다 2초씩
     expect(savedScores()).toEqual([
@@ -250,15 +250,15 @@ describe('점수 저장 안내', () => {
     let finish!: (response: Response) => void;
     replyToSave(() => new Promise((resolve) => { finish = resolve; }));
     await clearAllStages();
-    screen.getByText('Saving your score...');
+    screen.getByText('Saving...');
     finish(await saved());
     await advance(0);
-    screen.getByText('✓ Score saved');
+    screen.getByText('✓ Saved');
   });
 
   it.each<[string, Reply]>([
     ['Score not saved', async () => new Response('{}', { status: 500 })],
-    ['No response from the server', async () => { throw new TypeError('Failed to fetch'); }],
+    ['No response', async () => { throw new TypeError('Failed to fetch'); }],
   ])('%s: 다시 시도하면 같은 점수를 저장한다', async (title, fail) => {
     replyToSave(fail);
     await clearAllStages();
@@ -266,7 +266,7 @@ describe('점수 저장 안내', () => {
     replyToSave(saved);
     fireEvent.click(screen.getByText('Try Again'));
     await advance(0);
-    screen.getByText('✓ Score saved');
+    screen.getByText('✓ Saved');
     expect(savedScores()).toHaveLength(2);
     expect(savedScores()[1]).toEqual(savedScores()[0]);
     expect(savedScores()[0].play_id).toMatch(/^[0-9a-f]{32}$/);
@@ -293,7 +293,7 @@ describe('점수 저장 안내', () => {
     }));
     await clearAllStages();
     await advance(15000);
-    screen.getByText('No response from the server');
+    screen.getByText('No response');
   });
 
   it('오프라인이면 보내지 않고 안내한다', async () => {

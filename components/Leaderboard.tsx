@@ -2,6 +2,9 @@ import React from 'react';
 import { LeaderboardProps } from '../types';
 import { useDialog } from '../lib/useDialog';
 
+// 제목 줄과 기록 줄의 칸 너비. 글자를 확대해도 제목끼리 겹치지 않는 너비
+const COLUMNS = 'grid-cols-[2.5rem_minmax(0,1fr)_4rem_4rem]';
+
 const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onClose }) => {
     const dialogRef = useDialog(onClose);
 
@@ -63,11 +66,11 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onC
                 </p>
 
                 {/* List Header */}
-                <div aria-hidden="true" className="px-4 md:px-6 py-2 grid grid-cols-12 text-[11px] md:text-xs font-bold text-stone-600 uppercase tracking-wider border-b border-stone-100 flex-shrink-0">
-                    <div className="col-span-2 text-center">Rank</div>
-                    <div className="col-span-6 pl-2">Player</div>
-                    <div className="col-span-2 text-center">Moves</div>
-                    <div className="col-span-2 text-right">Time</div>
+                <div aria-hidden="true" className={`px-6 md:px-8 py-2 grid ${COLUMNS} text-xs font-sans font-bold text-stone-600 border-b border-stone-100 flex-shrink-0`}>
+                    <div></div>
+                    <div className="pl-2">Player</div>
+                    <div className="text-center">Turns</div>
+                    <div className="text-right">Time</div>
                 </div>
 
                 {/* Scrollable List */}
@@ -105,18 +108,18 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ entries, status, onRetry, onC
                                 <div
                                     key={entry.id}
                                     role="listitem"
-                                    className={`grid grid-cols-12 items-center py-1.5 md:py-3 px-2 rounded-xl border border-transparent hover:bg-stone-50 transition-colors ${index < 3 ? 'bg-yellow-50/50' : ''}`}
+                                    className={`grid ${COLUMNS} items-center py-1.5 md:py-3 px-2 rounded-xl border border-transparent hover:bg-stone-50 transition-colors ${index < 3 ? 'bg-yellow-50/50' : ''}`}
                                 >
-                                    <div className="col-span-2 flex justify-center">
+                                    <div className="flex justify-center">
                                         {getRankIcon(index)}
                                     </div>
-                                    <div className="col-span-6 pl-2 font-bold text-k-navy truncate text-sm md:text-base">
+                                    <div className="pl-2 font-bold text-k-navy truncate text-sm md:text-base">
                                         {entry.name}
                                     </div>
-                                    <div className="col-span-2 text-center font-black text-k-blue text-base md:text-lg">
-                                        {entry.turns}<span className="sr-only"> moves</span>
+                                    <div className="text-center font-black text-k-blue text-base md:text-lg">
+                                        {entry.turns}<span className="sr-only"> turns</span>
                                     </div>
-                                    <div className="col-span-2 text-right text-stone-600 font-mono text-xs md:text-sm">
+                                    <div className="text-right text-stone-600 font-mono text-xs md:text-sm">
                                         {entry.time}s
                                     </div>
                                 </div>

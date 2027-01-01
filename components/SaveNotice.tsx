@@ -4,22 +4,22 @@ import { SaveFailure, SaveStatus } from '../types';
 const FAILURES: Record<SaveFailure, { title: string; message: string; canRetry: boolean }> = {
   offline: {
     title: 'You are offline',
-    message: 'Your score is not saved yet. Reconnect and try again before leaving this screen.',
+    message: 'Reconnect and try again.',
     canRetry: true,
   },
   'no-response': {
-    title: 'No response from the server',
-    message: 'Your score may already be saved. You can try again safely. It will not be saved twice.',
+    title: 'No response',
+    message: "Retrying won't save it twice.",
     canRetry: true,
   },
   server: {
     title: 'Score not saved',
-    message: 'The server had a problem. Try again in a moment before leaving this screen.',
+    message: 'The server had a problem.',
     canRetry: true,
   },
   rejected: {
     title: 'Score not accepted',
-    message: 'This score cannot be saved. Refresh the page before playing again.',
+    message: 'Refresh the page to play again.',
     canRetry: false,
   },
 };
@@ -31,7 +31,7 @@ const SaveNotice: React.FC<{ status: SaveStatus; onRetry: () => void }> = ({ sta
     <div role="status" className="mb-5 font-sans text-sm">
       {!failure ? (
         <p className={`font-bold ${status === 'saved' ? 'text-k-blue' : 'text-stone-600'}`}>
-          {status === 'saved' ? '✓ Score saved' : 'Saving your score...'}
+          {status === 'saved' ? '✓ Saved' : 'Saving...'}
         </p>
       ) : (
         <div className="rounded-xl border border-k-red/30 bg-k-red/10 p-3">
