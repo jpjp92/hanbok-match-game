@@ -70,7 +70,7 @@ const StartScreen: React.FC<StartScreenProps> = ({ language, onLanguageChange, o
                 src={src}
                 alt=""
                 style={{ transform: `translateY(${offset * offset * 7}px) rotate(${offset * 6}deg)` }}
-                className={`moon-card rounded-2xl md:rounded-3xl object-cover border-[3px] md:border-4 border-white shadow-card ${Math.abs(offset) === 2 ? 'hidden md:block' : ''} ${offset === 0 ? 'relative z-10' : ''}`}
+                className={`moon-card rounded-2xl md:rounded-3xl object-cover border-[3px] md:border-4 border-transparent shadow-card ${Math.abs(offset) === 2 ? 'hidden md:block' : ''} ${offset === 0 ? 'relative z-10' : ''}`}
               />
             );
           })}
