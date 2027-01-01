@@ -71,6 +71,7 @@ const en = {
     'Red panda', 'Husky', 'Fox', 'Hedgehog', 'Otter',
     'Cat', 'Penguin', 'Monkey', 'Lamb', 'Rabbit',
     'Cow', 'Leopard', 'Dog', 'Pig', 'Tiger',
+    'Lion', 'Deer', 'Panda', 'Koala', 'Capybara',
   ],
 };
 
@@ -138,6 +139,7 @@ const ko: Text = {
     '레서판다', '허스키', '여우', '고슴도치', '수달',
     '고양이', '펭귄', '원숭이', '양', '토끼',
     '소', '표범', '강아지', '돼지', '호랑이',
+    '사자', '사슴', '판다', '코알라', '카피바라',
   ],
 };
 
