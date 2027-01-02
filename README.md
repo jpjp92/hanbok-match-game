@@ -4,7 +4,7 @@ A memory card game where you match pairs of animal friends dressed in hanbok, tr
 
 **Play: https://hanbok-match.vercel.app**
 
-![Hanbok Match](public/og-image.jpg)
+![Hanbok Match](public/og-moon.jpg)
 
 | Start | Game | Leaderboard |
 | :---: | :---: | :---: |
